@@ -1,0 +1,6 @@
+aws_region             = "us-east-1"
+name_prefix            = "tau2-evaluations"
+launcher_principal_arn = "arn:aws:iam::123456789012:user/your-launcher-user"
+
+# Use true when provisioning with SSO; creates a separate local launcher user.
+create_launcher_user = true

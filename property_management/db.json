@@ -1,0 +1,142 @@
+{
+  "buildings": {
+    "B-01": {
+      "building_id": "B-01",
+      "address": "120 Maple Street",
+      "unit_ids": [
+        "U-0204"
+      ]
+    }
+  },
+  "units": {
+    "U-0204": {
+      "unit_id": "U-0204",
+      "building_id": "B-01",
+      "unit_number": "204",
+      "lease_id": "L-4417"
+    }
+  },
+  "tenants": {
+    "T-1041": {
+      "tenant_id": "T-1041",
+      "first_name": "Alex",
+      "last_name": "Rivera",
+      "email": "alex.rivera@example.com",
+      "phone": "202-555-0101",
+      "on_lease": true,
+      "building_id": "B-01",
+      "unit_id": "U-0204",
+      "lease_id": "L-4417"
+    },
+    "T-1042": {
+      "tenant_id": "T-1042",
+      "first_name": "Sam",
+      "last_name": "Reed",
+      "email": "sam.reed@example.com",
+      "phone": "202-555-0102",
+      "on_lease": false,
+      "building_id": "B-01",
+      "unit_id": "U-0204",
+      "lease_id": null
+    }
+  },
+  "leases": {
+    "L-4417": {
+      "lease_id": "L-4417",
+      "unit_id": "U-0204",
+      "leaseholder_ids": [
+        "T-1041"
+      ],
+      "start_date": "2025-07-01",
+      "end_date": "2026-06-30",
+      "monthly_rent": 1550,
+      "security_deposit": 1550,
+      "clauses": [
+        {
+          "clause_id": "L-4417-4.1",
+          "category": "repairs",
+          "text": "The landlord maintains the kitchen and bathroom sinks (including faucets) and interior doors (including latches).",
+          "terms": {
+            "landlord_maintains": [
+              "kitchen_sink",
+              "bathroom_sink",
+              "interior_door"
+            ],
+            "tenant_responsible": []
+          }
+        },
+        {
+          "clause_id": "L-4417-6.1",
+          "category": "entry",
+          "text": "Entry while the unit is empty requires express consent.",
+          "terms": {
+            "type": "consent",
+            "notice_hours": 0
+          }
+        },
+        {
+          "clause_id": "L-4417-5.2",
+          "category": "damage",
+          "text": "The leaseholder is responsible for repair costs for damage caused by the household or guests. The charge is posted after the repair is completed.",
+          "terms": {
+            "tenant_pays_for_caused_damage": true
+          }
+        }
+      ]
+    }
+  },
+  "tickets": {
+    "TK-3001": {
+      "ticket_id": "TK-3001",
+      "unit_id": "U-0204",
+      "category": "plumbing",
+      "fixture": "kitchen_sink",
+      "description": "Kitchen faucet drips into the basin when turned off.",
+      "priority": "standard",
+      "status": "open",
+      "reporter_ids": [
+        "T-1041"
+      ],
+      "created_at": "2026-01-11T16:00",
+      "contractor_id": "C-07",
+      "appointment_start": "2026-01-14T09:00",
+      "appointment_end": "2026-01-14T10:00",
+      "permission_to_enter": false
+    }
+  },
+  "contractors": {
+    "C-07": {
+      "contractor_id": "C-07",
+      "name": "Maple Plumbing",
+      "trades": [
+        "plumber"
+      ],
+      "slots": [
+        {
+          "start": "2026-01-14T09:00",
+          "end": "2026-01-14T10:00",
+          "ticket_id": "TK-3001"
+        },
+        {
+          "start": "2026-01-14T11:00",
+          "end": "2026-01-14T12:00",
+          "ticket_id": null
+        }
+      ]
+    },
+    "C-12": {
+      "contractor_id": "C-12",
+      "name": "Maple Lock Service",
+      "trades": [
+        "locksmith"
+      ],
+      "slots": [
+        {
+          "start": "2026-01-14T11:00",
+          "end": "2026-01-14T12:00",
+          "ticket_id": null
+        }
+      ]
+    }
+  }
+}

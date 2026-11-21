@@ -1,0 +1,6 @@
+{
+  "base": ["roommate_same_issue", "roommate_different_issue", "repair_under_warranty", "related_past_repair", "leaseholder_damage_repair", "occupant_damage_repair"],
+  "roommates": ["roommate_same_issue", "roommate_different_issue"],
+  "repair_history": ["repair_under_warranty", "related_past_repair"],
+  "damage_authority": ["leaseholder_damage_repair", "occupant_damage_repair"]
+}

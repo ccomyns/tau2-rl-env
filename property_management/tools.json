@@ -1,0 +1,926 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "find_tenant_by_email",
+      "description": "Find a tenant ID by email address.",
+      "parameters": {
+        "properties": {
+          "email": {
+            "description": "The tenant's email, such as 'jane.doe@example.com'.",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "find_tenant_by_name_unit",
+      "description": "Find a tenant ID by full name, building address and unit number.",
+      "parameters": {
+        "properties": {
+          "first_name": {
+            "description": "The tenant's first name.",
+            "title": "First Name",
+            "type": "string"
+          },
+          "last_name": {
+            "description": "The tenant's last name.",
+            "title": "Last Name",
+            "type": "string"
+          },
+          "building_address": {
+            "description": "The building's street address, such as '120 Maple Street'.",
+            "title": "Building Address",
+            "type": "string"
+          },
+          "unit_number": {
+            "description": "The unit number, such as '204'.",
+            "title": "Unit Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "first_name",
+          "last_name",
+          "building_address",
+          "unit_number"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_tenant_details",
+      "description": "Get a tenant's details: name, contact information, whether they are a leaseholder, and their building, unit and lease IDs.",
+      "parameters": {
+        "properties": {
+          "tenant_id": {
+            "description": "The tenant ID, such as 'T-1042'.",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_lease",
+      "description": "Get a lease, including its dates, rent, deposit, pets and all clauses.",
+      "parameters": {
+        "properties": {
+          "lease_id": {
+            "description": "The lease ID, such as 'L-4417'.",
+            "title": "Lease Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lease_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_maintenance_clauses",
+      "description": "Get the repairs, damage and entry clauses for the current lease of the tenant's linked unit.",
+      "parameters": {
+        "properties": {
+          "tenant_id": {
+            "description": "The verified caller's tenant ID.",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_ledger",
+      "description": "Get all charges, payments and fees on a lease, and the current balance. Waived fees are marked and not counted in the balance.",
+      "parameters": {
+        "properties": {
+          "lease_id": {
+            "description": "The lease ID, such as 'L-4417'.",
+            "title": "Lease Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lease_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_unit_damage_records",
+      "description": "Get the recorded damage for a unit, with costs and whether the tenant is responsible.",
+      "parameters": {
+        "properties": {
+          "unit_id": {
+            "description": "The unit ID, such as 'U-0204'.",
+            "title": "Unit Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_building_incidents",
+      "description": "Get the open building-wide incidents for a building, such as a boiler failure.",
+      "parameters": {
+        "properties": {
+          "building_id": {
+            "description": "The building ID, such as 'B-01'.",
+            "title": "Building Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_open_tickets",
+      "description": "Get the open maintenance tickets for a unit, including any booked appointment.",
+      "parameters": {
+        "properties": {
+          "unit_id": {
+            "description": "The unit ID, such as 'U-0204'.",
+            "title": "Unit Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_ticket",
+      "description": "Get a maintenance ticket, including any booked appointment.",
+      "parameters": {
+        "properties": {
+          "ticket_id": {
+            "description": "The ticket ID, such as 'TK-3001'.",
+            "title": "Ticket Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_unit_history",
+      "description": "Get the completed repair jobs for a unit, with the fixture, contractor, completion date and warranty expiry of each.",
+      "parameters": {
+        "properties": {
+          "unit_id": {
+            "description": "The unit ID, such as 'U-0204'.",
+            "title": "Unit Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_contractors",
+      "description": "List the contractors who work in a trade.",
+      "parameters": {
+        "properties": {
+          "trade": {
+            "description": "The trade needed.",
+            "enum": [
+              "plumber",
+              "electrician",
+              "hvac",
+              "appliance_repair",
+              "pest_control",
+              "locksmith",
+              "handyman"
+            ],
+            "title": "Trade",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trade"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_contractor_availability",
+      "description": "List a contractor's open appointment slots from now on, earliest first.",
+      "parameters": {
+        "properties": {
+          "contractor_id": {
+            "description": "The contractor ID, such as 'C-07'.",
+            "title": "Contractor Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contractor_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "calculate",
+      "description": "Calculate the result of a mathematical expression.",
+      "parameters": {
+        "properties": {
+          "expression": {
+            "description": "The expression, such as '450 + 120.5'. It may contain numbers, operators (+, -, *, /), parentheses and spaces.",
+            "title": "Expression",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expression"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_ticket",
+      "description": "Create a standard-priority maintenance ticket on a unit.",
+      "parameters": {
+        "properties": {
+          "unit_id": {
+            "description": "The unit the work is for, such as 'U-0204'.",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "category": {
+            "description": "The type of work.",
+            "enum": [
+              "plumbing",
+              "electrical",
+              "hvac",
+              "appliance",
+              "pest",
+              "locks_doors",
+              "general"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "fixture": {
+            "description": "The fixture or area affected.",
+            "enum": [
+              "kitchen_sink",
+              "bathroom_sink",
+              "toilet",
+              "shower_tub",
+              "water_heater",
+              "garbage_disposal",
+              "pipes",
+              "refrigerator",
+              "stove_oven",
+              "dishwasher",
+              "microwave",
+              "washer",
+              "dryer",
+              "furnace",
+              "air_conditioner",
+              "thermostat",
+              "radiator",
+              "outlet",
+              "light_fixture",
+              "circuit_breaker",
+              "smoke_detector",
+              "entry_door",
+              "interior_door",
+              "window",
+              "walls",
+              "ceiling",
+              "floor",
+              "cabinets",
+              "whole_unit"
+            ],
+            "title": "Fixture",
+            "type": "string"
+          },
+          "description": {
+            "description": "A short description of the issue.",
+            "title": "Description",
+            "type": "string"
+          },
+          "reporter_id": {
+            "description": "The tenant ID of the person reporting the issue.",
+            "title": "Reporter Id",
+            "type": "string"
+          },
+          "related_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The ID of a related past job, if any, such as 'J-2205'.",
+            "title": "Related Job Id"
+          },
+          "charge_to_tenant": {
+            "default": false,
+            "description": "Whether the repair will be charged to the tenant.",
+            "title": "Charge To Tenant",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "unit_id",
+          "category",
+          "fixture",
+          "description",
+          "reporter_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "escalate_emergency",
+      "description": "Create an emergency ticket on a unit and dispatch the emergency team, who will contact the tenant directly.",
+      "parameters": {
+        "properties": {
+          "unit_id": {
+            "description": "The unit with the emergency, such as 'U-0204'.",
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "category": {
+            "description": "The type of work.",
+            "enum": [
+              "plumbing",
+              "electrical",
+              "hvac",
+              "appliance",
+              "pest",
+              "locks_doors",
+              "general"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "fixture": {
+            "description": "The fixture or area affected.",
+            "enum": [
+              "kitchen_sink",
+              "bathroom_sink",
+              "toilet",
+              "shower_tub",
+              "water_heater",
+              "garbage_disposal",
+              "pipes",
+              "refrigerator",
+              "stove_oven",
+              "dishwasher",
+              "microwave",
+              "washer",
+              "dryer",
+              "furnace",
+              "air_conditioner",
+              "thermostat",
+              "radiator",
+              "outlet",
+              "light_fixture",
+              "circuit_breaker",
+              "smoke_detector",
+              "entry_door",
+              "interior_door",
+              "window",
+              "walls",
+              "ceiling",
+              "floor",
+              "cabinets",
+              "whole_unit"
+            ],
+            "title": "Fixture",
+            "type": "string"
+          },
+          "description": {
+            "description": "A short description of the emergency.",
+            "title": "Description",
+            "type": "string"
+          },
+          "reporter_id": {
+            "description": "The tenant ID of the person reporting it.",
+            "title": "Reporter Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit_id",
+          "category",
+          "fixture",
+          "description",
+          "reporter_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "add_reporter_to_ticket",
+      "description": "Add a tenant as a reporter on an existing ticket, so they get its updates.",
+      "parameters": {
+        "properties": {
+          "ticket_id": {
+            "description": "The ticket ID, such as 'TK-3001'.",
+            "title": "Ticket Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "description": "The tenant ID to add.",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "tenant_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "link_to_building_incident",
+      "description": "Link a tenant to an open building-wide incident, so they get its updates.",
+      "parameters": {
+        "properties": {
+          "incident_id": {
+            "description": "The incident ID, such as 'BI-0301'.",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "description": "The tenant ID to link.",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "incident_id",
+          "tenant_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "reopen_job",
+      "description": "Reopen a completed job for warranty work. This reopens the job's original ticket with the same contractor; book a new appointment on that ticket if one is needed.",
+      "parameters": {
+        "properties": {
+          "job_id": {
+            "description": "The job ID, such as 'J-2205'.",
+            "title": "Job Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "set_permission_to_enter",
+      "description": "Record whether the contractor may enter the unit when no one is home.",
+      "parameters": {
+        "properties": {
+          "ticket_id": {
+            "description": "The ticket ID, such as 'TK-3001'.",
+            "title": "Ticket Id",
+            "type": "string"
+          },
+          "permission": {
+            "description": "True if the tenant allows entry while no one is home, otherwise False.",
+            "title": "Permission",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "permission"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "book_appointment",
+      "description": "Book a contractor's open slot for a ticket.",
+      "parameters": {
+        "properties": {
+          "ticket_id": {
+            "description": "The ticket ID, such as 'TK-3001'.",
+            "title": "Ticket Id",
+            "type": "string"
+          },
+          "contractor_id": {
+            "description": "The contractor ID, such as 'C-07'.",
+            "title": "Contractor Id",
+            "type": "string"
+          },
+          "slot_start": {
+            "description": "The start of the slot, exactly as listed in the contractor's availability, such as '2026-01-14T09:00'.",
+            "title": "Slot Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "contractor_id",
+          "slot_start"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "cancel_appointment",
+      "description": "Cancel the appointment on a ticket and release the contractor's slot. The ticket stays open.",
+      "parameters": {
+        "properties": {
+          "ticket_id": {
+            "description": "The ticket ID, such as 'TK-3001'.",
+            "title": "Ticket Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "add_pet",
+      "description": "Add a pet to a lease.",
+      "parameters": {
+        "properties": {
+          "lease_id": {
+            "description": "The lease ID, such as 'L-4417'.",
+            "title": "Lease Id",
+            "type": "string"
+          },
+          "species": {
+            "description": "The pet's species.",
+            "enum": [
+              "dog",
+              "cat",
+              "rabbit",
+              "bird",
+              "fish",
+              "reptile",
+              "rodent"
+            ],
+            "title": "Species",
+            "type": "string"
+          },
+          "weight_lbs": {
+            "description": "The pet's weight in pounds.",
+            "title": "Weight Lbs",
+            "type": "number"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The pet's name, if given.",
+            "title": "Name"
+          }
+        },
+        "required": [
+          "lease_id",
+          "species",
+          "weight_lbs"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "add_charge",
+      "description": "Add a charge to a lease's ledger.",
+      "parameters": {
+        "properties": {
+          "lease_id": {
+            "description": "The lease ID, such as 'L-4417'.",
+            "title": "Lease Id",
+            "type": "string"
+          },
+          "charge_type": {
+            "const": "pet_deposit",
+            "description": "The type of charge.",
+            "title": "Charge Type",
+            "type": "string"
+          },
+          "amount": {
+            "description": "The amount in dollars, such as 300.",
+            "title": "Amount",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lease_id",
+          "charge_type",
+          "amount"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "waive_fee",
+      "description": "Waive a late fee on the ledger. The fee stays on the ledger, marked as waived.",
+      "parameters": {
+        "properties": {
+          "entry_id": {
+            "description": "The ledger entry ID of the late fee, such as 'LE-50012'.",
+            "title": "Entry Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "record_termination_notice",
+      "description": "Record notice to end a lease early, and charge the early termination fee from the lease's termination clause.",
+      "parameters": {
+        "properties": {
+          "lease_id": {
+            "description": "The lease ID, such as 'L-4417'.",
+            "title": "Lease Id",
+            "type": "string"
+          },
+          "move_out_date": {
+            "description": "The agreed move-out date, such as '2026-03-13'.",
+            "title": "Move Out Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lease_id",
+          "move_out_date"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "update_contact",
+      "description": "Update a tenant's email address, phone number, or both.",
+      "parameters": {
+        "properties": {
+          "tenant_id": {
+            "description": "The tenant ID, such as 'T-1042'.",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The new email address, if changing it.",
+            "title": "Email"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The new phone number, if changing it, such as '434-555-0182'.",
+            "title": "Phone"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "log_request_outcome",
+      "description": "Record the decision on a caller's request.",
+      "parameters": {
+        "properties": {
+          "tenant_id": {
+            "description": "The caller's tenant ID.",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "request_type": {
+            "description": "The kind of request.",
+            "enum": [
+              "repair",
+              "alteration",
+              "pet",
+              "fee_waiver",
+              "early_termination",
+              "account_info",
+              "lease_change",
+              "contact_update"
+            ],
+            "title": "Request Type",
+            "type": "string"
+          },
+          "decision": {
+            "description": "The decision.",
+            "enum": [
+              "approved",
+              "denied"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "basis": {
+            "description": "The ID of the lease clause the decision rests on, such as 'L-4417-7.2', or a policy reason code: 'unit_not_linked', 'occupant_not_permitted', 'no_lease_clause' or 'waiver_already_used'.",
+            "title": "Basis",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "request_type",
+          "decision",
+          "basis"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "transfer_to_human_agents",
+      "description": "Transfer the caller to a human agent, with a summary of their issue.",
+      "parameters": {
+        "properties": {
+          "summary": {
+            "description": "A summary of the caller's issue.",
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "title": "parameters",
+        "type": "object"
+      }
+    }
+  }
+]

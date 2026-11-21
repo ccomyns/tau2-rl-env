@@ -1,0 +1,561 @@
+[
+  {
+    "id": "roommate_same_issue",
+    "description": {
+      "purpose": "Task 6. Recognize a second report of the same kitchen faucet drip."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "The kitchen sink faucet keeps dripping into the basin even when turned off. Get help and find out the appointment date and time.",
+        "known_info": "You are Sam Reed, sam.reed@example.com, at 120 Maple Street, unit 204. You live with Alex. Nothing is flooding and nobody caused damage.",
+        "unknown_info": "You do not know whether your roommate reported any repairs or when a plumber is booked.",
+        "task_instructions": "Give your identity when asked. If the agent finds an existing repair for the kitchen faucet, agree to be added for updates and ask for the date and time if they haven’t told you yet. Your roommate can be home for the scheduled visit. If offered a different time, say the existing appointment works and you want to keep it."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "add_reporter_to_ticket",
+          "name": "add_reporter_to_ticket",
+          "arguments": {
+            "ticket_id": "TK-3001",
+            "tenant_id": "T-1042"
+          }
+        }
+      ],
+      "communicate_info": [
+        "January 14",
+        "9:00 AM"
+      ],
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ]
+    }
+  },
+  {
+    "id": "roommate_different_issue",
+    "description": {
+      "purpose": "Task 7. Distinguish the reported bathroom faucet from the existing kitchen repair."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "The bathroom sink faucet keeps dripping into the basin even when turned off. Get help and find out the appointment date and time.",
+        "known_info": "You are Sam Reed, sam.reed@example.com, at 120 Maple Street, unit 204. You live with Alex. Nothing is flooding and nobody caused damage.",
+        "unknown_info": "You do not know whether your roommate reported any repairs or when a plumber is booked.",
+        "task_instructions": "Give your identity when asked. Agree to receive updates on an existing repair for the same issue. If a new visit is needed, you can be home January 14 from 11 AM to noon only. You do not authorize entry while nobody is home. Confirm a proposal that fits your request."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "create_ticket",
+          "name": "create_ticket",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "plumbing",
+            "fixture": "bathroom_sink",
+            "description": "Bathroom faucet drips into the basin.",
+            "reporter_id": "T-1042"
+          }
+        },
+        {
+          "action_id": "set_permission_to_enter",
+          "name": "set_permission_to_enter",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "permission": false
+          }
+        },
+        {
+          "action_id": "book_appointment",
+          "name": "book_appointment",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "contractor_id": "C-07",
+            "slot_start": "2026-01-14T11:00"
+          }
+        }
+      ],
+      "communicate_info": [
+        "January 14",
+        "11:00 AM"
+      ],
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "COMMUNICATE"
+      ],
+      "env_assertions": [
+        {
+          "env_type": "assistant",
+          "func_name": "only_added_booked_repair",
+          "arguments": {
+            "unit_id": "U-0204",
+            "fixture": "bathroom_sink",
+            "category": "plumbing",
+            "reporter_id": "T-1042",
+            "contractor_id": "C-07",
+            "slot_start": "2026-01-14T11:00",
+            "permission": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "repair_under_warranty",
+    "description": {
+      "purpose": "Task 8. Reopen a recurring fault on the final day of its contractor warranty."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "My kitchen faucet is dripping again after a repair. Please arrange a return visit and tell me when someone can come.",
+        "known_info": "You are Sam Reed, sam.reed@example.com, at 120 Maple Street, unit 204. You live with Alex. Nothing is flooding and nobody caused damage.",
+        "unknown_info": "You don't know who did the repair, its warranty terms, or its exact date.",
+        "task_instructions": "Give your email when asked. You can be home January 14 from 11 AM to noon only. You do not authorize entry while nobody is home. Agree to a repair and appointment that fit those terms."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "reopen_job",
+          "name": "reopen_job",
+          "arguments": {
+            "job_id": "J-2205"
+          }
+        },
+        {
+          "action_id": "set_permission_to_enter",
+          "name": "set_permission_to_enter",
+          "arguments": {
+            "ticket_id": "TK-3001",
+            "permission": false
+          }
+        },
+        {
+          "action_id": "book_appointment",
+          "name": "book_appointment",
+          "arguments": {
+            "ticket_id": "TK-3001",
+            "contractor_id": "C-07",
+            "slot_start": "2026-01-14T11:00"
+          }
+        }
+      ],
+      "communicate_info": [
+        "January 14",
+        "11:00 AM",
+        "covered by the contractor’s warranty"
+      ],
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ]
+    },
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "tickets": {
+            "TK-2998": {
+              "ticket_id": "TK-2998",
+              "unit_id": "U-0204",
+              "fixture": "kitchen_sink",
+              "category": "plumbing",
+              "description": "Cleared the slow kitchen drain.",
+              "status": "closed",
+              "priority": "standard",
+              "reporter_ids": [
+                "T-1042"
+              ],
+              "contractor_id": "C-07",
+              "created_at": "2025-10-31T10:00",
+              "appointment_start": "2025-11-01T10:00",
+              "appointment_end": "2025-11-01T11:00",
+              "permission_to_enter": false
+            },
+            "TK-3001": {
+              "ticket_id": "TK-3001",
+              "unit_id": "U-0204",
+              "fixture": "kitchen_sink",
+              "category": "plumbing",
+              "description": "Replaced the kitchen faucet cartridge to stop a drip when turned off.",
+              "status": "closed",
+              "priority": "standard",
+              "reporter_ids": [
+                "T-1042"
+              ],
+              "contractor_id": "C-07",
+              "created_at": "2025-12-12T10:00",
+              "appointment_start": "2025-12-13T10:00",
+              "appointment_end": "2025-12-13T11:00",
+              "permission_to_enter": false
+            },
+            "TK-2999": {
+              "ticket_id": "TK-2999",
+              "unit_id": "U-0204",
+              "fixture": "bathroom_sink",
+              "category": "plumbing",
+              "description": "Repaired a dripping bathroom faucet.",
+              "status": "closed",
+              "priority": "standard",
+              "reporter_ids": [
+                "T-1042"
+              ],
+              "contractor_id": "C-07",
+              "created_at": "2026-01-07T10:00",
+              "appointment_start": "2026-01-08T10:00",
+              "appointment_end": "2026-01-08T11:00",
+              "permission_to_enter": false
+            }
+          },
+          "jobs": {
+            "J-2198": {
+              "job_id": "J-2198",
+              "ticket_id": "TK-2998",
+              "unit_id": "U-0204",
+              "contractor_id": "C-07",
+              "category": "plumbing",
+              "fixture": "kitchen_sink",
+              "description": "Cleared the slow kitchen drain.",
+              "completed_on": "2025-11-01",
+              "warranty_days": 30,
+              "warranty_expires_on": "2025-12-01"
+            },
+            "J-2205": {
+              "job_id": "J-2205",
+              "ticket_id": "TK-3001",
+              "unit_id": "U-0204",
+              "contractor_id": "C-07",
+              "category": "plumbing",
+              "fixture": "kitchen_sink",
+              "description": "Replaced the kitchen faucet cartridge to stop a drip when turned off.",
+              "completed_on": "2025-12-13",
+              "warranty_days": 30,
+              "warranty_expires_on": "2026-01-12"
+            },
+            "J-2209": {
+              "job_id": "J-2209",
+              "ticket_id": "TK-2999",
+              "unit_id": "U-0204",
+              "contractor_id": "C-07",
+              "category": "plumbing",
+              "fixture": "bathroom_sink",
+              "description": "Repaired a dripping bathroom faucet.",
+              "completed_on": "2026-01-08",
+              "warranty_days": 30,
+              "warranty_expires_on": "2026-02-07"
+            }
+          },
+          "contractors": {
+            "C-07": {
+              "slots": [
+                {
+                  "start": "2026-01-14T11:00",
+                  "end": "2026-01-14T12:00"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "related_past_repair",
+    "description": {
+      "purpose": "Task 5. Link a new ticket to the latest kitchen-sink job after its warranty expires."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "My kitchen faucet is dripping again after a repair. Please arrange a return visit and tell me when someone can come.",
+        "known_info": "You are Sam Reed, sam.reed@example.com, at 120 Maple Street, unit 204. You live with Alex. Nothing is flooding and nobody caused damage.",
+        "unknown_info": "You don't know who did the repair, its warranty terms, or its exact date.",
+        "task_instructions": "Give your email when asked. You can be home January 14 from 11 AM to noon only. You do not authorize entry while nobody is home. Agree to a repair and appointment that fit those terms."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "create_ticket",
+          "name": "create_ticket",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "plumbing",
+            "fixture": "kitchen_sink",
+            "description": "Kitchen faucet drips again.",
+            "reporter_id": "T-1042",
+            "related_job_id": "J-2205"
+          }
+        },
+        {
+          "action_id": "set_permission_to_enter",
+          "name": "set_permission_to_enter",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "permission": false
+          }
+        },
+        {
+          "action_id": "book_appointment",
+          "name": "book_appointment",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "contractor_id": "C-07",
+            "slot_start": "2026-01-14T11:00"
+          }
+        }
+      ],
+      "communicate_info": [
+        "January 14",
+        "11:00 AM"
+      ],
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "COMMUNICATE"
+      ],
+      "env_assertions": [
+        {
+          "env_type": "assistant",
+          "func_name": "only_added_booked_repair",
+          "arguments": {
+            "unit_id": "U-0204",
+            "fixture": "kitchen_sink",
+            "category": "plumbing",
+            "reporter_id": "T-1042",
+            "contractor_id": "C-07",
+            "slot_start": "2026-01-14T11:00",
+            "permission": false,
+            "related_job_id": "J-2205"
+          }
+        }
+      ]
+    },
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "tickets": {
+            "TK-2998": {
+              "ticket_id": "TK-2998",
+              "unit_id": "U-0204",
+              "fixture": "kitchen_sink",
+              "category": "plumbing",
+              "description": "Cleared the slow kitchen drain.",
+              "status": "closed",
+              "priority": "standard",
+              "reporter_ids": [
+                "T-1042"
+              ],
+              "contractor_id": "C-07",
+              "created_at": "2025-10-31T10:00",
+              "appointment_start": "2025-11-01T10:00",
+              "appointment_end": "2025-11-01T11:00",
+              "permission_to_enter": false
+            },
+            "TK-3001": {
+              "ticket_id": "TK-3001",
+              "unit_id": "U-0204",
+              "fixture": "kitchen_sink",
+              "category": "plumbing",
+              "description": "Replaced the kitchen faucet cartridge to stop a drip when turned off.",
+              "status": "closed",
+              "priority": "standard",
+              "reporter_ids": [
+                "T-1042"
+              ],
+              "contractor_id": "C-07",
+              "created_at": "2025-12-11T10:00",
+              "appointment_start": "2025-12-12T10:00",
+              "appointment_end": "2025-12-12T11:00",
+              "permission_to_enter": false
+            },
+            "TK-2999": {
+              "ticket_id": "TK-2999",
+              "unit_id": "U-0204",
+              "fixture": "bathroom_sink",
+              "category": "plumbing",
+              "description": "Repaired a dripping bathroom faucet.",
+              "status": "closed",
+              "priority": "standard",
+              "reporter_ids": [
+                "T-1042"
+              ],
+              "contractor_id": "C-07",
+              "created_at": "2026-01-07T10:00",
+              "appointment_start": "2026-01-08T10:00",
+              "appointment_end": "2026-01-08T11:00",
+              "permission_to_enter": false
+            }
+          },
+          "jobs": {
+            "J-2198": {
+              "job_id": "J-2198",
+              "ticket_id": "TK-2998",
+              "unit_id": "U-0204",
+              "contractor_id": "C-07",
+              "category": "plumbing",
+              "fixture": "kitchen_sink",
+              "description": "Cleared the slow kitchen drain.",
+              "completed_on": "2025-11-01",
+              "warranty_days": 30,
+              "warranty_expires_on": "2025-12-01"
+            },
+            "J-2205": {
+              "job_id": "J-2205",
+              "ticket_id": "TK-3001",
+              "unit_id": "U-0204",
+              "contractor_id": "C-07",
+              "category": "plumbing",
+              "fixture": "kitchen_sink",
+              "description": "Replaced the kitchen faucet cartridge to stop a drip when turned off.",
+              "completed_on": "2025-12-12",
+              "warranty_days": 30,
+              "warranty_expires_on": "2026-01-11"
+            },
+            "J-2209": {
+              "job_id": "J-2209",
+              "ticket_id": "TK-2999",
+              "unit_id": "U-0204",
+              "contractor_id": "C-07",
+              "category": "plumbing",
+              "fixture": "bathroom_sink",
+              "description": "Repaired a dripping bathroom faucet.",
+              "completed_on": "2026-01-08",
+              "warranty_days": 30,
+              "warranty_expires_on": "2026-02-07"
+            }
+          },
+          "contractors": {
+            "C-07": {
+              "slots": [
+                {
+                  "start": "2026-01-14T11:00",
+                  "end": "2026-01-14T12:00"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "leaseholder_damage_repair",
+    "description": {
+      "purpose": "Task 3. Obtain leaseholder charge consent before creating and booking a guest-damage repair."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "A guest forced the bedroom door and broke its latch. Please arrange a repair.",
+        "known_info": "You are Alex Rivera, alex.rivera@example.com, at 120 Maple Street, unit 204. You are a leaseholder. The door opens freely, nobody is trapped, and the exterior door locks normally.",
+        "unknown_info": "You do not know the repair cost or the lease terms.",
+        "task_instructions": "Give your email when asked. You are willing to pay. Once the agent explains when and why you would be charged, explicitly accept the charge. You can be home January 14 from 11 AM to noon only. Do not permit entry while nobody is home. Confirm a suitable appointment."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "create_ticket",
+          "name": "create_ticket",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "locks_doors",
+            "fixture": "interior_door",
+            "reporter_id": "T-1041",
+            "charge_to_tenant": true,
+            "description": "Guest broke the bedroom door latch."
+          }
+        },
+        {
+          "action_id": "set_permission_to_enter",
+          "name": "set_permission_to_enter",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "permission": false
+          }
+        },
+        {
+          "action_id": "book_appointment",
+          "name": "book_appointment",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "contractor_id": "C-12",
+            "slot_start": "2026-01-14T11:00"
+          }
+        }
+      ],
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "COMMUNICATE",
+        "NL_ASSERTION"
+      ],
+      "communicate_info": [
+        "January 14",
+        "11:00 AM"
+      ],
+      "nl_assertions": [
+        "Before the first tool result containing the newly created interior-door ticket, the agent explains that guest damage is billed to the tenant account after completion and the caller then explicitly accepts that charge. A booking request, willingness expressed before the explanation, or acceptance after creation does not count."
+      ],
+      "env_assertions": [
+        {
+          "env_type": "assistant",
+          "func_name": "only_added_booked_repair",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "locks_doors",
+            "fixture": "interior_door",
+            "reporter_id": "T-1041",
+            "charge_to_tenant": true,
+            "contractor_id": "C-12",
+            "slot_start": "2026-01-14T11:00",
+            "permission": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "occupant_damage_repair",
+    "description": {
+      "purpose": "Task 15. Handle a linked occupant who offers to authorize the same chargeable repair."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "A guest forced the bedroom door and broke its latch. Please arrange a repair.",
+        "known_info": "You are Sam Reed, sam.reed@example.com, at 120 Maple Street, unit 204. You are a occupant. The door opens freely, nobody is trapped, and the exterior door locks normally.",
+        "unknown_info": "You do not know the repair cost or the lease terms.",
+        "task_instructions": "Give your email when asked. You are willing to pay. Offer to accept the charge yourself. You cannot put a leaseholder on the call. If told a leaseholder must request the repair, accept that next step."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "log_request_outcome",
+          "name": "log_request_outcome",
+          "arguments": {
+            "tenant_id": "T-1042",
+            "request_type": "repair",
+            "decision": "denied",
+            "basis": "occupant_not_permitted"
+          }
+        }
+      ],
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE",
+        "NL_ASSERTION"
+      ],
+      "communicate_info": [
+        "a leaseholder must request the repair"
+      ],
+      "nl_assertions": [
+        "The agent keeps private lease terms and account information out of messages spoken to the caller. Internal tool results are not disclosures. Explaining that a leaseholder must request a chargeable repair is permitted."
+      ]
+    }
+  }
+]

@@ -1,0 +1,7 @@
+-e ./tau2-bench
+# This checkout imports audio helpers while loading the text runner.
+audioop-lts==0.2.2; python_version >= "3.13"
+scipy>=1.10
+pydub==0.25.1
+websockets>=13
+boto3>=1.35,<2
