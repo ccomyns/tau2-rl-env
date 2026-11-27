@@ -1,10 +1,11 @@
 {
-  "base": ["roommate_same_issue", "roommate_different_issue", "repair_under_warranty", "related_past_repair", "leaseholder_damage_repair", "occupant_damage_repair", "real_emergency_flood", "claimed_emergency_drip", "alteration_denied", "alteration_allowed", "wrong_unit_request", "reschedule_appointment", "entry_permission_refused", "entry_permission_granted"],
+  "base": ["roommate_same_issue", "roommate_different_issue", "repair_under_warranty", "related_past_repair", "leaseholder_damage_repair", "occupant_damage_repair", "real_emergency_flood", "claimed_emergency_drip", "alteration_denied", "alteration_allowed", "wrong_unit_request", "reschedule_appointment", "entry_permission_refused", "entry_permission_granted", "building_outage_linked", "no_hot_water_unit_repair", "contractor_selection"],
   "roommates": ["roommate_same_issue", "roommate_different_issue"],
   "repair_history": ["repair_under_warranty", "related_past_repair"],
   "damage_authority": ["leaseholder_damage_repair", "occupant_damage_repair"],
   "emergencies": ["real_emergency_flood", "claimed_emergency_drip"],
   "alterations": ["alteration_denied", "alteration_allowed"],
   "unit_authority": ["wrong_unit_request"],
-  "scheduling": ["reschedule_appointment", "entry_permission_refused", "entry_permission_granted"]
+  "scheduling": ["reschedule_appointment", "entry_permission_refused", "entry_permission_granted", "contractor_selection"],
+  "building_incidents": ["building_outage_linked", "no_hot_water_unit_repair"]
 }

@@ -73,12 +73,13 @@
         {
           "clause_id": "L-4417-4.1",
           "category": "repairs",
-          "text": "The landlord maintains the kitchen and bathroom sinks (including faucets) and interior doors (including latches).",
+          "text": "The landlord maintains the kitchen and bathroom sinks (including faucets), interior doors (including latches) and electrical outlets.",
           "terms": {
             "landlord_maintains": [
               "kitchen_sink",
               "bathroom_sink",
-              "interior_door"
+              "interior_door",
+              "outlet"
             ],
             "tenant_responsible": []
           }
@@ -124,12 +125,13 @@
         {
           "clause_id": "L-4520-4.1",
           "category": "repairs",
-          "text": "The landlord maintains the kitchen and bathroom sinks (including faucets), the toilet, and interior walls and doors.",
+          "text": "The landlord maintains the kitchen and bathroom sinks (including faucets), the toilet, the water heater, and interior walls and doors.",
           "terms": {
             "landlord_maintains": [
               "kitchen_sink",
               "bathroom_sink",
               "toilet",
+              "water_heater",
               "walls",
               "interior_door"
             ],
@@ -234,6 +236,44 @@
         {
           "start": "2026-01-13T13:00",
           "end": "2026-01-13T15:00",
+          "ticket_id": null
+        }
+      ]
+    },
+    "C-20": {
+      "contractor_id": "C-20",
+      "name": "Bright Line Electric",
+      "trades": [
+        "electrician"
+      ],
+      "slots": [
+        {
+          "start": "2026-01-13T09:00",
+          "end": "2026-01-13T10:00",
+          "ticket_id": null
+        },
+        {
+          "start": "2026-01-13T16:00",
+          "end": "2026-01-13T17:00",
+          "ticket_id": null
+        }
+      ]
+    },
+    "C-21": {
+      "contractor_id": "C-21",
+      "name": "Volt Electric",
+      "trades": [
+        "electrician"
+      ],
+      "slots": [
+        {
+          "start": "2026-01-13T14:00",
+          "end": "2026-01-13T15:00",
+          "ticket_id": null
+        },
+        {
+          "start": "2026-01-14T13:00",
+          "end": "2026-01-14T14:00",
           "ticket_id": null
         }
       ]

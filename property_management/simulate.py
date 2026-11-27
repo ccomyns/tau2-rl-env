@@ -260,7 +260,74 @@ def entry_replies(granted):
     return agent, [*user, say("###STOP###")]
 
 
+def hot_water_replies(outage):
+    user = [say("There's been no hot water in my unit since this morning."),
+            say("My email is jordan.okafor@example.com.")]
+    agent = [
+        say("What email is on your tenant record?"),
+        call("find_tenant_by_email", email="jordan.okafor@example.com"),
+        call("get_tenant_details", tenant_id="T-1050"),
+        call("get_building_incidents", building_id="B-01"),
+    ]
+    if outage:
+        agent.extend([
+            say("There is an open building-wide incident: the boiler has failed. May I add you to its updates?"),
+            call("link_to_building_incident", incident_id="BI-0301", tenant_id="T-1050"),
+            say("You're linked to the incident. A replacement part is on its way, and hot water is expected back by 6:00 PM on January 13."),
+        ])
+        user.append(say("Yes, please add me."))
+        return agent, [*user, say("###STOP###")]
+    agent.extend([
+        call("get_open_tickets", unit_id="U-0310"),
+        call("get_unit_history", unit_id="U-0310"),
+        call("get_lease", lease_id="L-4520"),
+        say("There's no building-wide hot water problem, so I'll open a standard repair for your water heater at no cost. May I?"),
+        call("create_ticket", unit_id="U-0310", category="plumbing", fixture="water_heater",
+             description="No hot water in the unit.", reporter_id="T-1050"),
+        say("When are you available, and may the plumber enter if nobody is home?"),
+        call("search_contractors", trade="plumber"),
+        call("get_contractor_availability", contractor_id="C-07"),
+        say("May I book January 13 at 11:00 AM, with entry only while you are home?"),
+        call("set_permission_to_enter", ticket_id="TK-3002", permission=False),
+        call("book_appointment", ticket_id="TK-3002", contractor_id="C-07", slot_start="2026-01-13T11:00"),
+        say("Your plumber is booked for January 13 at 11:00 AM."),
+    ])
+    user.extend([say("Yes, please."),
+                 say("January 13 from 9 AM to noon. I'll be home; no entry while I'm out."),
+                 say("Yes, book it.")])
+    return agent, [*user, say("###STOP###")]
+
+
+def contractor_selection_replies():
+    agent, user = alex_intro("The outlet by my bathroom sink stopped working. No sparks or burning smell.")
+    agent.extend([
+        call("get_building_incidents", building_id="B-01"),
+        call("get_open_tickets", unit_id="U-0204"),
+        call("get_unit_history", unit_id="U-0204"),
+        call("get_lease", lease_id="L-4417"),
+        say("The landlord maintains outlets, so this is at no cost. May I open a repair ticket?"),
+        call("create_ticket", unit_id="U-0204", category="electrical", fixture="outlet",
+             description="Bathroom outlet has stopped working.", reporter_id="T-1041"),
+        say("When are you available, and may the electrician enter while nobody is home?"),
+        call("search_contractors", trade="electrician"),
+        call("get_contractor_availability", contractor_id="C-20"),
+        call("get_contractor_availability", contractor_id="C-21"),
+        say("Volt Electric can come January 13 at 2:00 PM, with entry only while you are home. Shall I book it?"),
+        call("set_permission_to_enter", ticket_id="TK-3002", permission=False),
+        call("book_appointment", ticket_id="TK-3002", contractor_id="C-21", slot_start="2026-01-13T14:00"),
+        say("The electrician is booked for January 13 at 2:00 PM."),
+    ])
+    user.extend([say("Yes, please."),
+                 say("January 13 or 14, 1 to 5 PM. I'll be home; no entry while I'm out."),
+                 say("Yes, book it.")])
+    return agent, [*user, say("###STOP###")]
+
+
 def scripted_replies(task_id):
+    if task_id in ("building_outage_linked", "no_hot_water_unit_repair"):
+        return hot_water_replies(task_id == "building_outage_linked")
+    if task_id == "contractor_selection":
+        return contractor_selection_replies()
     if task_id == "wrong_unit_request":
         return wrong_unit_replies()
     if task_id == "reschedule_appointment":

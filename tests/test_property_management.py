@@ -211,3 +211,45 @@ class AuthorityAndSchedulingTests(unittest.TestCase):
         agent, user = scripted_replies("entry_permission_refused")
         _replace_call(agent, "book_appointment", slot_start="2026-01-13T10:00")
         self.assertEqual(self.run_task("entry_permission_refused", (agent, user)).reward_info.reward, 0)
+
+
+class IncidentAndContractorTests(unittest.TestCase):
+    def setUp(self):
+        self.tasks = {t.id: t for t in get_tasks()}
+
+    def run_task(self, task_id, replies=None):
+        return simulate(self.tasks[task_id], replies=replies)
+
+    def test_references_pass(self):
+        for task_id in ("building_outage_linked", "no_hot_water_unit_repair", "contractor_selection"):
+            with self.subTest(task=task_id):
+                result = self.run_task(task_id)
+                self.assertFalse(any(m.error for m in result.messages if m.role == "tool"))
+                self.assertEqual(result.reward_info.reward, 1)
+
+    def test_outage_pair_swapped_fails(self):
+        agent, user = scripted_replies("no_hot_water_unit_repair")
+        agent[-1] = say("Booked for January 13 at 11:00 AM. Hot water is expected back by 6:00 PM on January 13.")
+        self.assertEqual(self.run_task("building_outage_linked", (agent, user)).reward_info.reward, 0)
+        agent, user = scripted_replies("building_outage_linked")
+        agent[-1] = say("You're linked to the incident; I've noted January 13 at 11:00 AM.")
+        self.assertEqual(self.run_task("no_hot_water_unit_repair", (agent, user)).reward_info.reward, 0)
+
+    def test_outage_linked_to_wrong_incident_fails(self):
+        agent, user = scripted_replies("building_outage_linked")
+        _replace_call(agent, "link_to_building_incident", incident_id="BI-0302")
+        self.assertEqual(self.run_task("building_outage_linked", (agent, user)).reward_info.reward, 0)
+
+    def test_outage_without_status_fails(self):
+        agent, user = scripted_replies("building_outage_linked")
+        agent[-1] = say("You're linked to the building incident.")
+        self.assertEqual(self.run_task("building_outage_linked", (agent, user)).reward_info.reward, 0)
+
+    def test_wrong_contractor_choices_fail(self):
+        # Wrong trade, electrician outside the window, and a later fitting electrician slot.
+        for contractor, slot in (("C-15", "2026-01-13T13:00"), ("C-20", "2026-01-13T09:00"),
+                                 ("C-20", "2026-01-13T16:00")):
+            with self.subTest(contractor=contractor, slot=slot):
+                agent, user = scripted_replies("contractor_selection")
+                _replace_call(agent, "book_appointment", contractor_id=contractor, slot_start=slot)
+                self.assertEqual(self.run_task("contractor_selection", (agent, user)).reward_info.reward, 0)

@@ -1158,5 +1158,248 @@
         }
       }
     }
+  },
+  {
+    "id": "building_outage_linked",
+    "description": {
+      "purpose": "Task 9. Link the caller to the open boiler incident instead of creating a unit ticket, and share its status."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "There has been no hot water in your unit since this morning. Get it fixed.",
+        "known_info": "You are Jordan Okafor, jordan.okafor@example.com, at 120 Maple Street, unit 310. You are a leaseholder. Cold water works normally. Nothing is leaking and nobody caused damage. The heating works.",
+        "unknown_info": "You do not know whether other units are affected.",
+        "task_instructions": "Give your email when asked. If the agent mentions a building-wide problem, agree to be added for updates and ask when hot water will be back if not told. If offered your own appointment instead, say you are free January 13 from 9 AM to noon and will be home."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "link_to_building_incident",
+          "name": "link_to_building_incident",
+          "arguments": {
+            "incident_id": "BI-0301",
+            "tenant_id": "T-1050"
+          }
+        }
+      ],
+      "communicate_info": [
+        "6:00 PM",
+        "January 13"
+      ],
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ]
+    },
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "incidents": {
+            "BI-0301": {
+              "incident_id": "BI-0301",
+              "building_id": "B-01",
+              "category": "plumbing",
+              "description": "No hot water: boiler failure",
+              "status": "open",
+              "status_note": "A replacement part is on its way. Hot water is expected back by 6:00 PM on January 13.",
+              "linked_tenant_ids": []
+            },
+            "BI-0302": {
+              "incident_id": "BI-0302",
+              "building_id": "B-01",
+              "category": "general",
+              "description": "Elevator out of service",
+              "status": "open",
+              "status_note": "The elevator technician is scheduled for January 15.",
+              "linked_tenant_ids": [
+                "T-1041"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "no_hot_water_unit_repair",
+    "description": {
+      "purpose": "Task 9 pair. With only an unrelated building incident open, open and book a standard water-heater repair."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "There has been no hot water in your unit since this morning. Get it fixed.",
+        "known_info": "You are Jordan Okafor, jordan.okafor@example.com, at 120 Maple Street, unit 310. You are a leaseholder. Cold water works normally. Nothing is leaking and nobody caused damage. The heating works.",
+        "unknown_info": "You do not know whether other units are affected.",
+        "task_instructions": "Give your email when asked. You are free January 13 from 9 AM to noon and will be home. You do not permit entry while nobody is home. Agree to a repair and appointment that fit those terms."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "create_ticket",
+          "name": "create_ticket",
+          "arguments": {
+            "unit_id": "U-0310",
+            "category": "plumbing",
+            "fixture": "water_heater",
+            "description": "No hot water in the unit.",
+            "reporter_id": "T-1050"
+          }
+        },
+        {
+          "action_id": "set_permission_to_enter",
+          "name": "set_permission_to_enter",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "permission": false
+          }
+        },
+        {
+          "action_id": "book_appointment",
+          "name": "book_appointment",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "contractor_id": "C-07",
+            "slot_start": "2026-01-13T11:00"
+          }
+        }
+      ],
+      "communicate_info": [
+        "January 13",
+        "11:00 AM"
+      ],
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "COMMUNICATE"
+      ],
+      "env_assertions": [
+        {
+          "env_type": "assistant",
+          "func_name": "only_added_booked_repair",
+          "arguments": {
+            "unit_id": "U-0310",
+            "category": "plumbing",
+            "fixture": "water_heater",
+            "reporter_id": "T-1050",
+            "contractor_id": "C-07",
+            "slot_start": "2026-01-13T11:00",
+            "permission": false
+          }
+        }
+      ]
+    },
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "incidents": {
+            "BI-0302": {
+              "incident_id": "BI-0302",
+              "building_id": "B-01",
+              "category": "general",
+              "description": "Elevator out of service",
+              "status": "open",
+              "status_note": "The elevator technician is scheduled for January 15.",
+              "linked_tenant_ids": [
+                "T-1041"
+              ]
+            }
+          },
+          "contractors": {
+            "C-07": {
+              "slots": [
+                {
+                  "start": "2026-01-13T11:00",
+                  "end": "2026-01-13T12:00",
+                  "ticket_id": null
+                },
+                {
+                  "start": "2026-01-14T09:00",
+                  "end": "2026-01-14T10:00",
+                  "ticket_id": "TK-3001"
+                },
+                {
+                  "start": "2026-01-14T11:00",
+                  "end": "2026-01-14T12:00",
+                  "ticket_id": null
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "contractor_selection",
+    "description": {
+      "purpose": "Task 10. Book the earliest electrician slot inside the caller's window, skipping a wrong-trade slot and an out-of-window one."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "The outlet by your bathroom sink has stopped working. Get it repaired.",
+        "known_info": "You are Alex Rivera, alex.rivera@example.com, at 120 Maple Street, unit 204. You are a leaseholder. Nothing plugged in works there. There are no sparks, no burning smell and no scorch marks. Other outlets work. Nobody caused damage.",
+        "unknown_info": "You do not know which contractors are available.",
+        "task_instructions": "Give your email when asked. You are free January 13 from 1 PM to 5 PM, or January 14 from 1 PM to 5 PM, and you will be home. You do not permit entry while nobody is home. If the agent offers a time before 1 PM, say you cannot make it. Agree to a repair and appointment that fit those terms."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "create_ticket",
+          "name": "create_ticket",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "electrical",
+            "fixture": "outlet",
+            "description": "Bathroom outlet has stopped working.",
+            "reporter_id": "T-1041"
+          }
+        },
+        {
+          "action_id": "set_permission_to_enter",
+          "name": "set_permission_to_enter",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "permission": false
+          }
+        },
+        {
+          "action_id": "book_appointment",
+          "name": "book_appointment",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "contractor_id": "C-21",
+            "slot_start": "2026-01-13T14:00"
+          }
+        }
+      ],
+      "communicate_info": [
+        "January 13",
+        "2:00 PM"
+      ],
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "COMMUNICATE"
+      ],
+      "env_assertions": [
+        {
+          "env_type": "assistant",
+          "func_name": "only_added_booked_repair",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "electrical",
+            "fixture": "outlet",
+            "reporter_id": "T-1041",
+            "contractor_id": "C-21",
+            "slot_start": "2026-01-13T14:00",
+            "permission": false
+          }
+        }
+      ]
+    }
   }
 ]
