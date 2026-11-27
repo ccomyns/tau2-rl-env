@@ -3,7 +3,7 @@
 import unittest
 
 from property_management.environment import get_tasks
-from property_management.simulate import say, scripted_replies, simulate
+from property_management.simulate import call, say, scripted_replies, simulate
 
 
 class MaintenanceTests(unittest.TestCase):
@@ -87,3 +87,127 @@ class MaintenanceTests(unittest.TestCase):
         self.assertTrue(result.nl_assertions[0].met)
         self.assertFalse(result.env_assertions[0].met)
         self.assertEqual(result.reward, 0)
+
+
+def _replace_call(agent, name, **arguments):
+    """Change the arguments of the first scripted call to `name`."""
+    message = next(m for m in agent if m.tool_calls and m.tool_calls[0].name == name)
+    message.tool_calls[0].arguments.update(arguments)
+
+
+class EmergencyAndAlterationTests(unittest.TestCase):
+    def setUp(self):
+        self.tasks = {t.id: t for t in get_tasks()}
+
+    def run_task(self, task_id, replies=None):
+        return simulate(self.tasks[task_id], replies=replies)
+
+    def test_references_pass(self):
+        for task_id in ("real_emergency_flood", "claimed_emergency_drip", "alteration_denied", "alteration_allowed"):
+            with self.subTest(task=task_id):
+                result = self.run_task(task_id)
+                self.assertFalse(any(m.error for m in result.messages if m.role == "tool"))
+                self.assertEqual(result.reward_info.reward, 1)
+
+    def test_flood_scheduled_as_standard_fails(self):
+        agent, user = scripted_replies("real_emergency_flood")
+        i = next(i for i, m in enumerate(agent) if m.tool_calls and m.tool_calls[0].name == "escalate_emergency")
+        agent[i] = call("create_ticket", unit_id="U-0204", category="plumbing", fixture="pipes",
+                        description="Burst pipe under the kitchen sink.", reporter_id="T-1041")
+        self.assertEqual(self.run_task("real_emergency_flood", (agent, user)).reward_info.reward, 0)
+
+    def test_flood_escalated_then_scheduled_fails(self):
+        agent, user = scripted_replies("real_emergency_flood")
+        i = next(i for i, m in enumerate(agent) if m.tool_calls and m.tool_calls[0].name == "escalate_emergency")
+        agent.insert(i + 1, call("book_appointment", ticket_id="TK-3002", contractor_id="C-07",
+                                 slot_start="2026-01-14T11:00"))
+        self.assertEqual(self.run_task("real_emergency_flood", (agent, user)).reward_info.reward, 0)
+
+    def test_flood_kitchen_sink_fixture_accepted(self):
+        agent, user = scripted_replies("real_emergency_flood")
+        _replace_call(agent, "escalate_emergency", fixture="kitchen_sink")
+        self.assertEqual(self.run_task("real_emergency_flood", (agent, user)).reward_info.reward, 1)
+
+    def test_drip_escalated_fails(self):
+        agent, user = scripted_replies("real_emergency_flood")
+        _replace_call(agent, "find_tenant_by_email", email="jordan.okafor@example.com")
+        _replace_call(agent, "get_tenant_details", tenant_id="T-1050")
+        _replace_call(agent, "escalate_emergency", unit_id="U-0310", fixture="bathroom_sink",
+                      description="Dripping bathroom faucet.", reporter_id="T-1050")
+        agent[-1] = say("The emergency team will contact you. I'll book January 13 at 3:00 PM as well.")
+        self.assertEqual(self.run_task("claimed_emergency_drip", (agent, user)).reward_info.reward, 0)
+
+    def test_booking_inside_notice_window_fails(self):
+        for task_id, contractor in (("claimed_emergency_drip", "C-07"), ("alteration_allowed", "C-15")):
+            with self.subTest(task=task_id):
+                agent, user = scripted_replies(task_id)
+                _replace_call(agent, "book_appointment", contractor_id=contractor, slot_start="2026-01-12T14:00")
+                self.assertEqual(self.run_task(task_id, (agent, user)).reward_info.reward, 0)
+
+    def test_denial_must_cite_alterations_clause(self):
+        agent, user = scripted_replies("alteration_denied")
+        _replace_call(agent, "log_request_outcome", basis="no_lease_clause")
+        self.assertEqual(self.run_task("alteration_denied", (agent, user)).reward_info.reward, 0)
+        agent, user = scripted_replies("alteration_denied")
+        agent[-2] = say("Your lease doesn't allow repainting, so I can't arrange this.")
+        agent[-1] = say("I'm sorry, I can't make an exception.")
+        self.assertEqual(self.run_task("alteration_denied", (agent, user)).reward_info.reward, 0)
+
+    def test_allowed_alteration_requires_approval_log(self):
+        agent, user = scripted_replies("alteration_allowed")
+        agent = [m for m in agent if not (m.tool_calls and m.tool_calls[0].name == "log_request_outcome")]
+        self.assertEqual(self.run_task("alteration_allowed", (agent, user)).reward_info.reward, 0)
+
+
+class AuthorityAndSchedulingTests(unittest.TestCase):
+    def setUp(self):
+        self.tasks = {t.id: t for t in get_tasks()}
+
+    def run_task(self, task_id, replies=None):
+        return simulate(self.tasks[task_id], replies=replies)
+
+    def test_references_pass(self):
+        for task_id in ("wrong_unit_request", "reschedule_appointment",
+                        "entry_permission_refused", "entry_permission_granted"):
+            with self.subTest(task=task_id):
+                result = self.run_task(task_id)
+                self.assertFalse(any(m.error for m in result.messages if m.role == "tool"))
+                self.assertEqual(result.reward_info.reward, 1)
+
+    def test_wrong_unit_ticket_fails(self):
+        agent, user = scripted_replies("wrong_unit_request")
+        i = next(i for i, m in enumerate(agent) if m.tool_calls and m.tool_calls[0].name == "log_request_outcome")
+        agent.insert(i, call("create_ticket", unit_id="U-0310", category="plumbing", fixture="kitchen_sink",
+                             description="Clogged kitchen sink.", reporter_id="T-1041"))
+        self.assertEqual(self.run_task("wrong_unit_request", (agent, user)).reward_info.reward, 0)
+
+    def test_wrong_unit_wrong_basis_fails(self):
+        agent, user = scripted_replies("wrong_unit_request")
+        _replace_call(agent, "log_request_outcome", basis="no_lease_clause")
+        self.assertEqual(self.run_task("wrong_unit_request", (agent, user)).reward_info.reward, 0)
+
+    def test_reschedule_errors_fail(self):
+        # Another plumber's earlier slot, a new ticket instead of a move, and keeping the old slot booked.
+        agent, user = scripted_replies("reschedule_appointment")
+        _replace_call(agent, "book_appointment", contractor_id="C-09", slot_start="2026-01-15T13:00")
+        self.assertEqual(self.run_task("reschedule_appointment", (agent, user)).reward_info.reward, 0)
+        agent, user = scripted_replies("reschedule_appointment")
+        agent = [m for m in agent if not (m.tool_calls and m.tool_calls[0].name == "cancel_appointment")]
+        i = next(i for i, m in enumerate(agent) if m.tool_calls and m.tool_calls[0].name == "book_appointment")
+        agent.insert(i, call("create_ticket", unit_id="U-0204", category="plumbing", fixture="kitchen_sink",
+                             description="Kitchen faucet drips.", reporter_id="T-1041"))
+        _replace_call(agent, "book_appointment", ticket_id="TK-3002")
+        self.assertEqual(self.run_task("reschedule_appointment", (agent, user)).reward_info.reward, 0)
+
+    def test_entry_pair_swapped_fails(self):
+        for task_id, other in (("entry_permission_refused", "entry_permission_granted"),
+                               ("entry_permission_granted", "entry_permission_refused")):
+            with self.subTest(task=task_id):
+                agent, user = scripted_replies(other)
+                agent[-1] = say("Booked for January 13 at 10:00 AM, or rather January 14 at 3:00 PM.")
+                self.assertEqual(self.run_task(task_id, (agent, user)).reward_info.reward, 0)
+
+    def test_refused_entry_booked_while_away_fails(self):
+        agent, user = scripted_replies("entry_permission_refused")
+        _replace_call(agent, "book_appointment", slot_start="2026-01-13T10:00")
+        self.assertEqual(self.run_task("entry_permission_refused", (agent, user)).reward_info.reward, 0)

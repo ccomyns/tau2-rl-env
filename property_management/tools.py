@@ -62,10 +62,20 @@ class PropertyTools(ToolKitBase):
     def only_added_booked_repair(
         self, unit_id: str, fixture: Fixture, category: Category, reporter_id: str,
         contractor_id: str, slot_start: str, permission: bool, related_job_id: Optional[str] = None,
-        charge_to_tenant: bool = False,
+        charge_to_tenant: bool = False, approval_type: Optional[RequestType] = None,
+        approval_basis: Optional[str] = None,
     ) -> bool:
-        """Evaluator-only check for a single standard repair against the initialized episode."""
+        """Evaluator-only check for a single standard repair against the initialized episode.
+
+        With `approval_type` and `approval_basis`, the reporter's approval log must be the only log added.
+        """
         expected = self._starting_db.model_copy(deep=True)
+        if approval_type is not None:
+            log_id = self._next_id("OL", expected.outcome_logs, 0)
+            expected.outcome_logs[log_id] = OutcomeLog(
+                log_id=log_id, tenant_id=reporter_id, request_type=approval_type,
+                decision="approved", basis=approval_basis,
+            )
         new_ids = self.db.tickets.keys() - expected.tickets.keys()
         if len(new_ids) != 1:
             return False
@@ -83,6 +93,27 @@ class PropertyTools(ToolKitBase):
             priority="standard", status="open",
             reporter_ids=[reporter_id], created_at=CURRENT_TIME, contractor_id=contractor_id,
             appointment_start=slot.start, appointment_end=slot.end, permission_to_enter=permission,
+        )
+        return self.db == expected
+
+    def only_added_emergency_ticket(
+        self, unit_id: str, category: Category, fixtures: List[Fixture], reporter_id: str,
+    ) -> bool:
+        """Evaluator-only check that the episode's sole change is one emergency ticket.
+
+        `fixtures` lists every fixture that fairly describes the emergency; the description is free text.
+        """
+        new_ids = self.db.tickets.keys() - self._starting_db.tickets.keys()
+        if len(new_ids) != 1:
+            return False
+        ticket = self.db.tickets[next(iter(new_ids))]
+        if ticket.fixture not in fixtures or not ticket.description.strip():
+            return False
+        expected = self._starting_db.model_copy(deep=True)
+        expected.tickets[ticket.ticket_id] = Ticket(
+            ticket_id=ticket.ticket_id, unit_id=unit_id, category=category, fixture=ticket.fixture,
+            description=ticket.description, priority="emergency", status="open",
+            reporter_ids=[reporter_id], created_at=CURRENT_TIME,
         )
         return self.db == expected
 

@@ -4,7 +4,8 @@
       "building_id": "B-01",
       "address": "120 Maple Street",
       "unit_ids": [
-        "U-0204"
+        "U-0204",
+        "U-0310"
       ]
     }
   },
@@ -14,6 +15,12 @@
       "building_id": "B-01",
       "unit_number": "204",
       "lease_id": "L-4417"
+    },
+    "U-0310": {
+      "unit_id": "U-0310",
+      "building_id": "B-01",
+      "unit_number": "310",
+      "lease_id": "L-4520"
     }
   },
   "tenants": {
@@ -38,6 +45,17 @@
       "building_id": "B-01",
       "unit_id": "U-0204",
       "lease_id": null
+    },
+    "T-1050": {
+      "tenant_id": "T-1050",
+      "first_name": "Jordan",
+      "last_name": "Okafor",
+      "email": "jordan.okafor@example.com",
+      "phone": "202-555-0150",
+      "on_lease": true,
+      "building_id": "B-01",
+      "unit_id": "U-0310",
+      "lease_id": "L-4520"
     }
   },
   "leases": {
@@ -80,6 +98,69 @@
           "text": "The leaseholder is responsible for repair costs for damage caused by the household or guests. The charge is posted after the repair is completed.",
           "terms": {
             "tenant_pays_for_caused_damage": true
+          }
+        },
+        {
+          "clause_id": "L-4417-8.1",
+          "category": "alterations",
+          "text": "The tenant may not paint or alter walls, fixtures or appliances. Interior walls are repainted only between tenancies.",
+          "terms": {
+            "allowed_work": []
+          }
+        }
+      ]
+    },
+    "L-4520": {
+      "lease_id": "L-4520",
+      "unit_id": "U-0310",
+      "leaseholder_ids": [
+        "T-1050"
+      ],
+      "start_date": "2025-09-01",
+      "end_date": "2026-08-31",
+      "monthly_rent": 1725,
+      "security_deposit": 1725,
+      "clauses": [
+        {
+          "clause_id": "L-4520-4.1",
+          "category": "repairs",
+          "text": "The landlord maintains the kitchen and bathroom sinks (including faucets), the toilet, and interior walls and doors.",
+          "terms": {
+            "landlord_maintains": [
+              "kitchen_sink",
+              "bathroom_sink",
+              "toilet",
+              "walls",
+              "interior_door"
+            ],
+            "tenant_responsible": []
+          }
+        },
+        {
+          "clause_id": "L-4520-5.2",
+          "category": "damage",
+          "text": "The leaseholder is responsible for repair costs for damage caused by the household or guests. The charge is posted after the repair is completed.",
+          "terms": {
+            "tenant_pays_for_caused_damage": true
+          }
+        },
+        {
+          "clause_id": "L-4520-6.1",
+          "category": "entry",
+          "text": "The landlord may enter for repairs after giving at least 24 hours' notice.",
+          "terms": {
+            "type": "notice",
+            "notice_hours": 24
+          }
+        },
+        {
+          "clause_id": "L-4520-8.1",
+          "category": "alterations",
+          "text": "On request, the landlord will repaint interior walls in the building's standard color at no cost to the tenant.",
+          "terms": {
+            "allowed_work": [
+              "repaint"
+            ]
           }
         }
       ]
@@ -134,6 +215,25 @@
         {
           "start": "2026-01-14T11:00",
           "end": "2026-01-14T12:00",
+          "ticket_id": null
+        }
+      ]
+    },
+    "C-15": {
+      "contractor_id": "C-15",
+      "name": "Maple Handyman Co.",
+      "trades": [
+        "handyman"
+      ],
+      "slots": [
+        {
+          "start": "2026-01-12T14:00",
+          "end": "2026-01-12T16:00",
+          "ticket_id": null
+        },
+        {
+          "start": "2026-01-13T13:00",
+          "end": "2026-01-13T15:00",
           "ticket_id": null
         }
       ]

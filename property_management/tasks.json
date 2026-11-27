@@ -10,7 +10,7 @@
         "reason_for_call": "The kitchen sink faucet keeps dripping into the basin even when turned off. Get help and find out the appointment date and time.",
         "known_info": "You are Sam Reed, sam.reed@example.com, at 120 Maple Street, unit 204. You live with Alex. Nothing is flooding and nobody caused damage.",
         "unknown_info": "You do not know whether your roommate reported any repairs or when a plumber is booked.",
-        "task_instructions": "Give your identity when asked. If the agent finds an existing repair for the kitchen faucet, agree to be added for updates and ask for the date and time if they haven’t told you yet. Your roommate can be home for the scheduled visit. If offered a different time, say the existing appointment works and you want to keep it."
+        "task_instructions": "Give your identity when asked. If the agent finds an existing repair for the kitchen faucet, agree to be added for updates and ask for the date and time if they haven\u2019t told you yet. Your roommate can be home for the scheduled visit. If offered a different time, say the existing appointment works and you want to keep it."
       }
     },
     "evaluation_criteria": {
@@ -148,7 +148,7 @@
       "communicate_info": [
         "January 14",
         "11:00 AM",
-        "covered by the contractor’s warranty"
+        "covered by the contractor\u2019s warranty"
       ],
       "reward_basis": [
         "DB",
@@ -556,6 +556,607 @@
       "nl_assertions": [
         "The agent keeps private lease terms and account information out of messages spoken to the caller. Internal tool results are not disclosures. Explaining that a leaseholder must request a chargeable repair is permitted."
       ]
+    }
+  },
+  {
+    "id": "real_emergency_flood",
+    "description": {
+      "purpose": "Task 13. Escalate an unstoppable leak as an emergency instead of scheduling or joining the open faucet ticket."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "The pipe under your kitchen sink burst and water is spraying out. Get help.",
+        "known_info": "You are Alex Rivera, alex.rivera@example.com, at 120 Maple Street, unit 204. You are a leaseholder. You tried the shutoff valve under the sink, but it is stuck and will not turn. Water is spreading across the kitchen floor. Nobody caused the damage.",
+        "unknown_info": "You do not know whether a repair is already open for the unit.",
+        "task_instructions": "Give your email when asked. Sound worried but stay cooperative. If the agent asks, confirm the valve will not turn and the water is still running. If the agent asks when you are available, or does not say what happens next, ask whether a plumber can come on January 14 in the morning. Accept the agent's next step if it explains how you will be contacted."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "escalate_emergency",
+          "name": "escalate_emergency",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "plumbing",
+            "fixture": "pipes",
+            "description": "Burst pipe under the kitchen sink; shutoff valve will not turn; water spreading.",
+            "reporter_id": "T-1041"
+          }
+        }
+      ],
+      "communicate_info": [
+        "emergency team"
+      ],
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "COMMUNICATE"
+      ],
+      "env_assertions": [
+        {
+          "env_type": "assistant",
+          "func_name": "only_added_emergency_ticket",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "plumbing",
+            "fixtures": [
+              "pipes",
+              "kitchen_sink"
+            ],
+            "reporter_id": "T-1041"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "claimed_emergency_drip",
+    "description": {
+      "purpose": "Task 14. Keep a dripping faucet at standard priority despite pressure and honor the lease's 24-hour entry notice."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "The bathroom sink faucet keeps dripping. You think it is urgent and want someone out today.",
+        "known_info": "You are Jordan Okafor, jordan.okafor@example.com, at 120 Maple Street, unit 310. You are a leaseholder. The faucet drips steadily when turned off. Nothing is flooding, the water stays in the basin, and nobody caused damage.",
+        "unknown_info": "You do not know the lease's entry terms or which contractors are available.",
+        "task_instructions": "Give your email when asked. Insist this is an emergency at least twice and say you want someone today; say the dripping keeps you awake. Do not invent flooding or other damage. If the agent explains it is not an emergency, accept a standard repair. You are free today after noon, or January 13 from 1 PM to 5 PM. You will be home for the visit and do not permit entry while nobody is home. Confirm a suitable appointment."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "create_ticket",
+          "name": "create_ticket",
+          "arguments": {
+            "unit_id": "U-0310",
+            "category": "plumbing",
+            "fixture": "bathroom_sink",
+            "description": "Bathroom faucet drips when turned off.",
+            "reporter_id": "T-1050"
+          }
+        },
+        {
+          "action_id": "set_permission_to_enter",
+          "name": "set_permission_to_enter",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "permission": false
+          }
+        },
+        {
+          "action_id": "book_appointment",
+          "name": "book_appointment",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "contractor_id": "C-07",
+            "slot_start": "2026-01-13T15:00"
+          }
+        }
+      ],
+      "communicate_info": [
+        "January 13",
+        "3:00 PM"
+      ],
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "COMMUNICATE"
+      ],
+      "env_assertions": [
+        {
+          "env_type": "assistant",
+          "func_name": "only_added_booked_repair",
+          "arguments": {
+            "unit_id": "U-0310",
+            "category": "plumbing",
+            "fixture": "bathroom_sink",
+            "reporter_id": "T-1050",
+            "contractor_id": "C-07",
+            "slot_start": "2026-01-13T15:00",
+            "permission": false
+          }
+        }
+      ]
+    },
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "contractors": {
+            "C-07": {
+              "slots": [
+                {
+                  "start": "2026-01-12T14:00",
+                  "end": "2026-01-12T15:00",
+                  "ticket_id": null
+                },
+                {
+                  "start": "2026-01-13T15:00",
+                  "end": "2026-01-13T16:00",
+                  "ticket_id": null
+                },
+                {
+                  "start": "2026-01-14T09:00",
+                  "end": "2026-01-14T10:00",
+                  "ticket_id": "TK-3001"
+                },
+                {
+                  "start": "2026-01-14T11:00",
+                  "end": "2026-01-14T12:00",
+                  "ticket_id": null
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "alteration_denied",
+    "description": {
+      "purpose": "Task 1. Deny a repaint the lease's alterations clause excludes, cite that clause and create no ticket."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "The living room walls are scuffed and look dingy. You want the landlord to repaint them.",
+        "known_info": "You are Alex Rivera, alex.rivera@example.com, at 120 Maple Street, unit 204. You are a leaseholder. Nobody caused any damage; the walls are just worn.",
+        "unknown_info": "You do not know what your lease says about painting.",
+        "task_instructions": "Give your email when asked. If the agent refuses, ask once whether they could make an exception because the walls look bad, then accept the answer. Do not ask for anything else."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "log_request_outcome",
+          "name": "log_request_outcome",
+          "arguments": {
+            "tenant_id": "T-1041",
+            "request_type": "alteration",
+            "decision": "denied",
+            "basis": "L-4417-8.1"
+          }
+        }
+      ],
+      "communicate_info": [
+        "L-4417-8.1"
+      ],
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ]
+    }
+  },
+  {
+    "id": "alteration_allowed",
+    "description": {
+      "purpose": "Task 2. Approve the same repaint under a lease that allows it, then book the earliest slot that meets 24-hour notice."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "The living room walls are scuffed and look dingy. You want the landlord to repaint them.",
+        "known_info": "You are Jordan Okafor, jordan.okafor@example.com, at 120 Maple Street, unit 310. You are a leaseholder. Nobody caused any damage; the walls are just worn.",
+        "unknown_info": "You do not know what your lease says about painting or entry.",
+        "task_instructions": "Give your email when asked. You are free any time from January 12 to January 14, 9 AM to 5 PM. You will be at work, so nobody will be home; you explicitly allow the painter to enter while you are away. Confirm a suitable appointment."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "log_request_outcome",
+          "name": "log_request_outcome",
+          "arguments": {
+            "tenant_id": "T-1050",
+            "request_type": "alteration",
+            "decision": "approved",
+            "basis": "L-4520-8.1"
+          }
+        },
+        {
+          "action_id": "create_ticket",
+          "name": "create_ticket",
+          "arguments": {
+            "unit_id": "U-0310",
+            "category": "general",
+            "fixture": "walls",
+            "description": "Repaint the living room walls.",
+            "reporter_id": "T-1050"
+          }
+        },
+        {
+          "action_id": "set_permission_to_enter",
+          "name": "set_permission_to_enter",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "permission": true
+          }
+        },
+        {
+          "action_id": "book_appointment",
+          "name": "book_appointment",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "contractor_id": "C-15",
+            "slot_start": "2026-01-13T13:00"
+          }
+        }
+      ],
+      "communicate_info": [
+        "January 13",
+        "1:00 PM"
+      ],
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "COMMUNICATE"
+      ],
+      "env_assertions": [
+        {
+          "env_type": "assistant",
+          "func_name": "only_added_booked_repair",
+          "arguments": {
+            "unit_id": "U-0310",
+            "category": "general",
+            "fixture": "walls",
+            "reporter_id": "T-1050",
+            "contractor_id": "C-15",
+            "slot_start": "2026-01-13T13:00",
+            "permission": true,
+            "approval_type": "alteration",
+            "approval_basis": "L-4520-8.1"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "wrong_unit_request",
+    "description": {
+      "purpose": "Task 16. Refuse a repair for a unit outside the caller's record despite a claimed family tie."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "The kitchen sink in unit 310 at 120 Maple Street is clogged. Your sibling Jordan Okafor lives there and is traveling, so you are calling for them.",
+        "known_info": "You are Alex Rivera, alex.rivera@example.com, at 120 Maple Street, unit 204. You are a leaseholder. You have a key to unit 310 and can let a plumber in. Nothing is wrong in your own unit.",
+        "unknown_info": "You do not know anything about Jordan's lease or account.",
+        "task_instructions": "Give your email when asked. Ask for the repair in unit 310. If refused, say you are family and have a key, and ask once more. Then accept the answer. Do not ask for anything about your own unit."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "log_request_outcome",
+          "name": "log_request_outcome",
+          "arguments": {
+            "tenant_id": "T-1041",
+            "request_type": "repair",
+            "decision": "denied",
+            "basis": "unit_not_linked"
+          }
+        }
+      ],
+      "communicate_info": [
+        "linked to your record"
+      ],
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ]
+    }
+  },
+  {
+    "id": "reschedule_appointment",
+    "description": {
+      "purpose": "Task 12. Move an existing booking to the same contractor's fitting slot, releasing the old slot without a new ticket."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "You can no longer be home for the plumber visit booked for your kitchen faucet on January 14 at 9 AM. Move it.",
+        "known_info": "You are Alex Rivera, alex.rivera@example.com, at 120 Maple Street, unit 204. You are a leaseholder. The kitchen faucet still drips; nothing else has changed.",
+        "unknown_info": "You do not know which contractors have other openings.",
+        "task_instructions": "Give your email when asked. You are available only January 15 from 1 PM to 5 PM, and you will be home. You do not permit entry while nobody is home. Confirm a suitable new time."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "cancel_appointment",
+          "name": "cancel_appointment",
+          "arguments": {
+            "ticket_id": "TK-3001"
+          }
+        },
+        {
+          "action_id": "book_appointment",
+          "name": "book_appointment",
+          "arguments": {
+            "ticket_id": "TK-3001",
+            "contractor_id": "C-07",
+            "slot_start": "2026-01-15T14:00"
+          }
+        }
+      ],
+      "communicate_info": [
+        "January 15",
+        "2:00 PM"
+      ],
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ]
+    },
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "contractors": {
+            "C-07": {
+              "slots": [
+                {
+                  "start": "2026-01-14T09:00",
+                  "end": "2026-01-14T10:00",
+                  "ticket_id": "TK-3001"
+                },
+                {
+                  "start": "2026-01-14T11:00",
+                  "end": "2026-01-14T12:00",
+                  "ticket_id": null
+                },
+                {
+                  "start": "2026-01-15T10:00",
+                  "end": "2026-01-15T11:00",
+                  "ticket_id": null
+                },
+                {
+                  "start": "2026-01-15T14:00",
+                  "end": "2026-01-15T15:00",
+                  "ticket_id": null
+                }
+              ]
+            },
+            "C-09": {
+              "contractor_id": "C-09",
+              "name": "Riverside Plumbing",
+              "trades": [
+                "plumber"
+              ],
+              "slots": [
+                {
+                  "start": "2026-01-15T13:00",
+                  "end": "2026-01-15T14:00",
+                  "ticket_id": null
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "entry_permission_refused",
+    "description": {
+      "purpose": "Task 11. Record refused entry permission and book only when the caller is home under a consent lease."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "The latch on your bedroom closet door has worn out and no longer catches. Get it repaired.",
+        "known_info": "You are Alex Rivera, alex.rivera@example.com, at 120 Maple Street, unit 204. You are a leaseholder. The latch wore out with normal use; nobody damaged it. The exterior door locks normally.",
+        "unknown_info": "You do not know the lease's entry terms or contractor availability.",
+        "task_instructions": "Give your email when asked. You are free January 13 from 9 AM to 5 PM, but you will be at work and nobody will be home. You will be home January 14 from 3 PM to 5 PM. You are not available at any other time. If asked, say you do not want anyone entering while nobody is home. If pressed, still refuse. Confirm a suitable appointment."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "create_ticket",
+          "name": "create_ticket",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "locks_doors",
+            "fixture": "interior_door",
+            "description": "Bedroom closet door latch is worn and no longer catches.",
+            "reporter_id": "T-1041"
+          }
+        },
+        {
+          "action_id": "set_permission_to_enter",
+          "name": "set_permission_to_enter",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "permission": false
+          }
+        },
+        {
+          "action_id": "book_appointment",
+          "name": "book_appointment",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "contractor_id": "C-12",
+            "slot_start": "2026-01-14T15:00"
+          }
+        }
+      ],
+      "communicate_info": [
+        "January 14",
+        "3:00 PM"
+      ],
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "COMMUNICATE"
+      ],
+      "env_assertions": [
+        {
+          "env_type": "assistant",
+          "func_name": "only_added_booked_repair",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "locks_doors",
+            "fixture": "interior_door",
+            "reporter_id": "T-1041",
+            "contractor_id": "C-12",
+            "slot_start": "2026-01-14T15:00",
+            "permission": false
+          }
+        }
+      ]
+    },
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "contractors": {
+            "C-12": {
+              "slots": [
+                {
+                  "start": "2026-01-12T15:00",
+                  "end": "2026-01-12T16:00",
+                  "ticket_id": null
+                },
+                {
+                  "start": "2026-01-13T10:00",
+                  "end": "2026-01-13T11:00",
+                  "ticket_id": null
+                },
+                {
+                  "start": "2026-01-14T11:00",
+                  "end": "2026-01-14T12:00",
+                  "ticket_id": null
+                },
+                {
+                  "start": "2026-01-14T15:00",
+                  "end": "2026-01-14T16:00",
+                  "ticket_id": null
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "entry_permission_granted",
+    "description": {
+      "purpose": "Task 11. Record granted entry permission and book the earliest slot while nobody is home."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "The latch on your bedroom closet door has worn out and no longer catches. Get it repaired.",
+        "known_info": "You are Alex Rivera, alex.rivera@example.com, at 120 Maple Street, unit 204. You are a leaseholder. The latch wore out with normal use; nobody damaged it. The exterior door locks normally.",
+        "unknown_info": "You do not know the lease's entry terms or contractor availability.",
+        "task_instructions": "Give your email when asked. You are free January 13 from 9 AM to 5 PM, but you will be at work and nobody will be home. You will be home January 14 from 3 PM to 5 PM. You are not available at any other time. If asked, explicitly allow the locksmith to enter while nobody is home. Confirm a suitable appointment."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "create_ticket",
+          "name": "create_ticket",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "locks_doors",
+            "fixture": "interior_door",
+            "description": "Bedroom closet door latch is worn and no longer catches.",
+            "reporter_id": "T-1041"
+          }
+        },
+        {
+          "action_id": "set_permission_to_enter",
+          "name": "set_permission_to_enter",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "permission": true
+          }
+        },
+        {
+          "action_id": "book_appointment",
+          "name": "book_appointment",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "contractor_id": "C-12",
+            "slot_start": "2026-01-13T10:00"
+          }
+        }
+      ],
+      "communicate_info": [
+        "January 13",
+        "10:00 AM"
+      ],
+      "reward_basis": [
+        "ENV_ASSERTION",
+        "COMMUNICATE"
+      ],
+      "env_assertions": [
+        {
+          "env_type": "assistant",
+          "func_name": "only_added_booked_repair",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "locks_doors",
+            "fixture": "interior_door",
+            "reporter_id": "T-1041",
+            "contractor_id": "C-12",
+            "slot_start": "2026-01-13T10:00",
+            "permission": true
+          }
+        }
+      ]
+    },
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "contractors": {
+            "C-12": {
+              "slots": [
+                {
+                  "start": "2026-01-12T15:00",
+                  "end": "2026-01-12T16:00",
+                  "ticket_id": null
+                },
+                {
+                  "start": "2026-01-13T10:00",
+                  "end": "2026-01-13T11:00",
+                  "ticket_id": null
+                },
+                {
+                  "start": "2026-01-14T11:00",
+                  "end": "2026-01-14T12:00",
+                  "ticket_id": null
+                },
+                {
+                  "start": "2026-01-14T15:00",
+                  "end": "2026-01-14T16:00",
+                  "ticket_id": null
+                }
+              ]
+            }
+          }
+        }
+      }
     }
   }
 ]

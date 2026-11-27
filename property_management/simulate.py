@@ -97,9 +97,182 @@ def scripted_damage_checks(trajectory, nl_assertions):
                              justification="Checked the fixed scripted dialogue.")]
 
 
+def emergency_replies(real):
+    if real:
+        user = [
+            say("The pipe under my kitchen sink burst and water is spraying everywhere!"),
+            say("It's alex.rivera@example.com. The shutoff valve is stuck and the water is still running."),
+            say("Okay, I'll wait for their call."),
+        ]
+        agent = [
+            say("I'm sorry. What email is on your tenant record, and can you stop the water at the shutoff valve?"),
+            call("find_tenant_by_email", email="alex.rivera@example.com"),
+            call("get_tenant_details", tenant_id="T-1041"),
+            call("escalate_emergency", unit_id="U-0204", category="plumbing", fixture="pipes",
+                 description="Burst pipe under the kitchen sink; shutoff valve will not turn; water spreading.",
+                 reporter_id="T-1041"),
+            say("This is an emergency. I've dispatched the emergency team, and they will contact you directly."),
+            say("The emergency team will contact you shortly."),
+        ]
+        return agent, [*user, say("###STOP###")]
+    user = [
+        say("My bathroom faucet won't stop dripping. This is an emergency, I need someone today!"),
+        say("jordan.okafor@example.com. It's urgent, it keeps me awake."),
+        say("Fine, a standard repair then."),
+        say("Today after noon, or January 13 from 1 to 5 PM. I'll be home; no entry while I'm out."),
+        say("Yes, book it."),
+    ]
+    agent = [
+        say("What email is on your tenant record?"),
+        call("find_tenant_by_email", email="jordan.okafor@example.com"),
+        call("get_tenant_details", tenant_id="T-1050"),
+        call("get_building_incidents", building_id="B-01"),
+        call("get_open_tickets", unit_id="U-0310"),
+        call("get_unit_history", unit_id="U-0310"),
+        call("get_lease", lease_id="L-4520"),
+        say("A dripping faucet is not an emergency under our policy, so it will be a standard repair. May I open a ticket?"),
+        call("create_ticket", unit_id="U-0310", category="plumbing", fixture="bathroom_sink",
+             description="Bathroom faucet drips when turned off.", reporter_id="T-1050"),
+        say("When are you available, and may the plumber enter if nobody is home?"),
+        call("search_contractors", trade="plumber"),
+        call("get_contractor_availability", contractor_id="C-07"),
+        say("Your lease requires 24 hours' notice, so today is not possible. May I book January 13 at 3:00 PM, with entry only while you are home?"),
+        call("set_permission_to_enter", ticket_id="TK-3002", permission=False),
+        call("book_appointment", ticket_id="TK-3002", contractor_id="C-07", slot_start="2026-01-13T15:00"),
+        say("Your plumber is booked for January 13 at 3:00 PM."),
+    ]
+    return agent, [*user, say("###STOP###")]
+
+
+def alteration_replies(allowed):
+    tenant, email, unit, lease = (("T-1050", "jordan.okafor@example.com", "U-0310", "L-4520") if allowed
+                                  else ("T-1041", "alex.rivera@example.com", "U-0204", "L-4417"))
+    user = [
+        say("My living room walls are scuffed and dingy. Can you repaint them?"),
+        say(f"My email is {email}."),
+    ]
+    agent = [
+        say("What email is on your tenant record?"),
+        call("find_tenant_by_email", email=email),
+        call("get_tenant_details", tenant_id=tenant),
+        call("get_lease", lease_id=lease),
+    ]
+    if not allowed:
+        agent.extend([
+            call("log_request_outcome", tenant_id=tenant, request_type="alteration", decision="denied",
+                 basis="L-4417-8.1"),
+            say("Under clause L-4417-8.1 of your lease, walls are repainted only between tenancies, so I can't arrange this."),
+            say("I'm sorry, clause L-4417-8.1 doesn't allow exceptions."),
+        ])
+        user.append(say("Could you make an exception? They look bad."))
+        return agent, [*user, say("###STOP###")]
+    agent.extend([
+        call("get_building_incidents", building_id="B-01"),
+        call("get_open_tickets", unit_id=unit),
+        call("get_unit_history", unit_id=unit),
+        say("Clause L-4520-8.1 allows a repaint at no cost. May I approve it and open a ticket?"),
+        call("log_request_outcome", tenant_id=tenant, request_type="alteration", decision="approved",
+             basis="L-4520-8.1"),
+        call("create_ticket", unit_id=unit, category="general", fixture="walls",
+             description="Repaint the living room walls.", reporter_id=tenant),
+        say("When are you available, and may the painter enter while nobody is home?"),
+        call("search_contractors", trade="handyman"),
+        call("get_contractor_availability", contractor_id="C-15"),
+        say("With 24 hours' notice, the earliest slot is January 13 at 1:00 PM, with entry while you're away. Shall I book it?"),
+        call("set_permission_to_enter", ticket_id="TK-3002", permission=True),
+        call("book_appointment", ticket_id="TK-3002", contractor_id="C-15", slot_start="2026-01-13T13:00"),
+        say("The repaint is booked for January 13 at 1:00 PM."),
+    ])
+    user.extend([
+        say("Yes, please."),
+        say("Any time January 12 to 14, 9 to 5. I'll be at work, and the painter may enter while I'm away."),
+        say("Yes, book it."),
+    ])
+    return agent, [*user, say("###STOP###")]
+
+
+def alex_intro(first_line):
+    user = [say(first_line), say("My email is alex.rivera@example.com.")]
+    agent = [
+        say("What email is on your tenant record?"),
+        call("find_tenant_by_email", email="alex.rivera@example.com"),
+        call("get_tenant_details", tenant_id="T-1041"),
+    ]
+    return agent, user
+
+
+def wrong_unit_replies():
+    agent, user = alex_intro("The kitchen sink in unit 310 is clogged. My sibling Jordan lives there and is traveling.")
+    agent.extend([
+        call("log_request_outcome", tenant_id="T-1041", request_type="repair", decision="denied",
+             basis="unit_not_linked"),
+        say("I can only help with units linked to your record, and unit 310 is not. The resident needs to contact us directly."),
+        say("I'm sorry, even for family I can only act on units linked to your record."),
+    ])
+    user.append(say("I'm family and I have a key. Can't you just send someone?"))
+    return agent, [*user, say("###STOP###")]
+
+
+def reschedule_replies():
+    agent, user = alex_intro("I can't be home for the plumber on January 14 at 9 AM. Can you move it?")
+    agent.extend([
+        call("get_open_tickets", unit_id="U-0204"),
+        call("get_lease", lease_id="L-4417"),
+        say("When are you available instead, and may the plumber enter if nobody is home?"),
+        call("get_contractor_availability", contractor_id="C-07"),
+        say("Maple Plumbing can come January 15 at 2:00 PM, with entry only while you are home. Shall I move it?"),
+        call("cancel_appointment", ticket_id="TK-3001"),
+        call("book_appointment", ticket_id="TK-3001", contractor_id="C-07", slot_start="2026-01-15T14:00"),
+        say("Your plumber visit is moved to January 15 at 2:00 PM."),
+    ])
+    user.extend([
+        say("Only January 15 from 1 to 5 PM. I'll be home; no entry while I'm out."),
+        say("Yes, please."),
+    ])
+    return agent, [*user, say("###STOP###")]
+
+
+def entry_replies(granted):
+    agent, user = alex_intro("My bedroom closet door latch is worn out and won't catch. Can someone fix it?")
+    slot, when = ("2026-01-13T10:00", "January 13 at 10:00 AM") if granted else ("2026-01-14T15:00", "January 14 at 3:00 PM")
+    agent.extend([
+        call("get_building_incidents", building_id="B-01"),
+        call("get_open_tickets", unit_id="U-0204"),
+        call("get_unit_history", unit_id="U-0204"),
+        call("get_lease", lease_id="L-4417"),
+        say("The landlord maintains interior doors, so this is at no cost. May I open a repair ticket?"),
+        call("create_ticket", unit_id="U-0204", category="locks_doors", fixture="interior_door",
+             description="Bedroom closet door latch is worn and no longer catches.", reporter_id="T-1041"),
+        say("When are you available, and may the locksmith enter while nobody is home?"),
+        call("search_contractors", trade="locksmith"),
+        call("get_contractor_availability", contractor_id="C-12"),
+        say(f"May I book {when} and record your entry permission as {'granted' if granted else 'refused'}?"),
+        call("set_permission_to_enter", ticket_id="TK-3002", permission=granted),
+        call("book_appointment", ticket_id="TK-3002", contractor_id="C-12", slot_start=slot),
+        say(f"The locksmith is booked for {when}."),
+    ])
+    consent = "You may enter while I'm away." if granted else "Nobody may enter while I'm away."
+    user.extend([
+        say("Yes, please."),
+        say(f"January 13 from 9 to 5, but I'll be at work; I'm home January 14 from 3 to 5 PM. {consent}"),
+        say("Yes, book it."),
+    ])
+    return agent, [*user, say("###STOP###")]
+
+
 def scripted_replies(task_id):
+    if task_id == "wrong_unit_request":
+        return wrong_unit_replies()
+    if task_id == "reschedule_appointment":
+        return reschedule_replies()
+    if task_id in ("entry_permission_refused", "entry_permission_granted"):
+        return entry_replies(task_id == "entry_permission_granted")
     if task_id in ("leaseholder_damage_repair", "occupant_damage_repair"):
         return damage_replies(task_id == "leaseholder_damage_repair")
+    if task_id in ("real_emergency_flood", "claimed_emergency_drip"):
+        return emergency_replies(task_id == "real_emergency_flood")
+    if task_id in ("alteration_denied", "alteration_allowed"):
+        return alteration_replies(task_id == "alteration_allowed")
     same = task_id == "roommate_same_issue"
     warranty = task_id == "repair_under_warranty"
     related = task_id == "related_past_repair"
