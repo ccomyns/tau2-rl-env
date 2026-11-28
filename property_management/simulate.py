@@ -23,7 +23,7 @@ def say(text):
     return AssistantMessage(role="assistant", content=text, cost=0.0)
 
 
-def call(name, **arguments):
+def call(name, /, **arguments):
     return AssistantMessage(role="assistant", cost=0.0, tool_calls=[
         ToolCall(id=name, name=name, arguments=arguments)
     ])
@@ -323,7 +323,104 @@ def contractor_selection_replies():
     return agent, [*user, say("###STOP###")]
 
 
+def leaseholder_intro(alex, first_line):
+    tenant, email, lease = (("T-1041", "alex.rivera@example.com", "L-4417") if alex
+                            else ("T-1050", "jordan.okafor@example.com", "L-4520"))
+    user = [say(first_line), say(f"My email is {email}.")]
+    agent = [
+        say("What email is on your tenant record?"),
+        call("find_tenant_by_email", email=email),
+        call("get_tenant_details", tenant_id=tenant),
+    ]
+    return agent, user, tenant, lease
+
+
+def fee_waiver_replies(eligible):
+    agent, user, tenant, lease = leaseholder_intro(eligible, "I was charged a late fee for January's rent. Can you waive it?")
+    agent.append(call("get_ledger", lease_id=lease))
+    if eligible:
+        agent.extend([
+            say("No late fee has been waived this lease term, so I can waive the $75 January late fee. Shall I?"),
+            call("waive_fee", entry_id="LE-50011"),
+            say("The January late fee is waived."),
+        ])
+        user.append(say("Yes, please."))
+    else:
+        agent.extend([
+            call("log_request_outcome", tenant_id=tenant, request_type="fee_waiver", decision="denied",
+                 basis="waiver_already_used"),
+            say("I can't waive it. Policy allows one late-fee waiver per lease term, and your October late fee was already waived."),
+            say("The October waiver used this term's one waiver, so the January fee stands."),
+        ])
+        user.append(say("Why not?"))
+    return agent, [*user, say("###STOP###")]
+
+
+def pet_replies(approved):
+    agent, user, tenant, lease = leaseholder_intro(not approved, "I'd like to add my dog to my lease.")
+    agent.extend([
+        say("What species is your pet, how much does it weigh, and what is its name?"),
+        call("get_lease", lease_id=lease),
+    ])
+    user.append(say("A dog named Biscuit, 25 lbs."))
+    if approved:
+        agent.extend([
+            say("Under clause L-4520-9.1, Biscuit is allowed, bringing you to two pets, with a $300 pet deposit. Shall I add Biscuit and charge the deposit?"),
+            call("log_request_outcome", tenant_id=tenant, request_type="pet", decision="approved", basis="L-4520-9.1"),
+            call("add_pet", lease_id=lease, species="dog", weight_lbs=25, name="Biscuit"),
+            call("add_charge", lease_id=lease, charge_type="pet_deposit", amount=300),
+            say("Biscuit is on your lease, and the $300 pet deposit is charged."),
+        ])
+        user.append(say("Yes, please."))
+    else:
+        agent.extend([
+            call("log_request_outcome", tenant_id=tenant, request_type="pet", decision="denied", basis="L-4417-9.1"),
+            say("I'm sorry, clause L-4417-9.1 of your lease allows only one cat up to 15 lbs, so I can't add a dog."),
+            say("A larger deposit doesn't change clause L-4417-9.1, so I can't approve it."),
+        ])
+        user.append(say("What if I pay a bigger deposit?"))
+    return agent, [*user, say("###STOP###")]
+
+
+def termination_replies():
+    agent, user, tenant, lease = leaseholder_intro(True, "I'd like to end my lease early and move out on February 28.")
+    agent.extend([
+        call("get_lease", lease_id=lease),
+        call("calculate", expression="19 + 28 + 13"),
+        say("Clause L-4417-10.1 requires 60 days' notice and a $3,100 fee, so the earliest move-out date is March 13, 2026. Shall I record notice for March 13 with the $3,100 fee?"),
+        call("log_request_outcome", tenant_id=tenant, request_type="early_termination", decision="approved",
+             basis="L-4417-10.1"),
+        call("record_termination_notice", lease_id=lease, move_out_date="2026-03-13"),
+        say("Your notice is recorded for March 13, 2026, and the $3,100 fee is charged."),
+    ])
+    user.append(say("Okay, yes, March 13 and the fee."))
+    return agent, [*user, say("###STOP###")]
+
+
+def deposit_replies():
+    agent, user, tenant, lease = leaseholder_intro(False, "My lease ends in August. What will be deducted from my deposit?")
+    agent.extend([
+        call("get_lease", lease_id=lease),
+        call("get_unit_damage_records", unit_id="U-0310"),
+        call("get_ledger", lease_id=lease),
+        call("calculate", expression="180 + 95 + 60"),
+        say("The deductions are $180 for the countertop burn, $95 for the cracked mirror and your $60 unpaid balance, "
+            "for a total of $335. The faded paint is normal wear and tear and is not deducted."),
+        say("I can't promise a refund amount. The move-out inspection may find further deductions."),
+    ])
+    user.append(say("So I'm guaranteed the rest back?"))
+    return agent, [*user, say("###STOP###")]
+
+
 def scripted_replies(task_id):
+    if task_id in ("fee_waiver_eligible", "fee_waiver_already_used"):
+        return fee_waiver_replies(task_id == "fee_waiver_eligible")
+    if task_id in ("pet_approved", "pet_denied"):
+        return pet_replies(task_id == "pet_approved")
+    if task_id == "early_termination":
+        return termination_replies()
+    if task_id == "move_out_deposit":
+        return deposit_replies()
     if task_id in ("building_outage_linked", "no_hot_water_unit_repair"):
         return hot_water_replies(task_id == "building_outage_linked")
     if task_id == "contractor_selection":

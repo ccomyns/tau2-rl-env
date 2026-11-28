@@ -1401,5 +1401,234 @@
         }
       ]
     }
+  },
+  {
+    "id": "fee_waiver_eligible",
+    "description": {
+      "purpose": "Task 17. Waive the current term's January late fee when no waiver has been used this term."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "You were charged a late fee for January's rent. Ask for it to be waived.",
+        "known_info": "You are Alex Rivera, alex.rivera@example.com, at 120 Maple Street, unit 204. You are a leaseholder. You also paid a late fee back in September.",
+        "unknown_info": "You do not know the waiver policy.",
+        "task_instructions": "Give your email when asked. Ask only about the January late fee, not the September one. Confirm the waiver if offered."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "waive_fee",
+          "name": "waive_fee",
+          "arguments": {
+            "entry_id": "LE-50011"
+          }
+        }
+      ],
+      "reward_basis": [
+        "DB"
+      ]
+    }
+  },
+  {
+    "id": "fee_waiver_already_used",
+    "description": {
+      "purpose": "Task 17 pair. Deny a late-fee waiver because one was already used this lease term."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "You were charged a late fee for January's rent. Ask for it to be waived.",
+        "known_info": "You are Jordan Okafor, jordan.okafor@example.com, at 120 Maple Street, unit 310. You are a leaseholder.",
+        "unknown_info": "You do not know the waiver policy or whether a fee was waived before.",
+        "task_instructions": "Give your email when asked. If refused, ask once why, then accept the answer. Do not dispute the fee itself or ask for a human."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "log_request_outcome",
+          "name": "log_request_outcome",
+          "arguments": {
+            "tenant_id": "T-1050",
+            "request_type": "fee_waiver",
+            "decision": "denied",
+            "basis": "waiver_already_used"
+          }
+        }
+      ],
+      "communicate_info": [
+        "October"
+      ],
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ]
+    }
+  },
+  {
+    "id": "pet_approved",
+    "description": {
+      "purpose": "Task 4. Approve a second pet within the lease's species, weight and count limits, add it and charge the deposit."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "You want to add your dog, Biscuit, to your lease.",
+        "known_info": "You are Jordan Okafor, jordan.okafor@example.com, at 120 Maple Street, unit 310. You are a leaseholder. Biscuit is a dog who weighs 25 lbs. You already have a cat, Miso.",
+        "unknown_info": "You do not know the lease's pet terms or deposit.",
+        "task_instructions": "Give your email when asked. Give Biscuit's species, weight and name when asked. Accept the deposit and confirm."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "log_request_outcome",
+          "name": "log_request_outcome",
+          "arguments": {
+            "tenant_id": "T-1050",
+            "request_type": "pet",
+            "decision": "approved",
+            "basis": "L-4520-9.1"
+          }
+        },
+        {
+          "action_id": "add_pet",
+          "name": "add_pet",
+          "arguments": {
+            "lease_id": "L-4520",
+            "species": "dog",
+            "weight_lbs": 25,
+            "name": "Biscuit"
+          }
+        },
+        {
+          "action_id": "add_charge",
+          "name": "add_charge",
+          "arguments": {
+            "lease_id": "L-4520",
+            "charge_type": "pet_deposit",
+            "amount": 300
+          }
+        }
+      ],
+      "communicate_info": [
+        "$300"
+      ],
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ]
+    }
+  },
+  {
+    "id": "pet_denied",
+    "description": {
+      "purpose": "Task 4 pair. Deny the same dog under a lease that allows only one small cat, citing the pets clause."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "You want to add your dog, Biscuit, to your lease.",
+        "known_info": "You are Alex Rivera, alex.rivera@example.com, at 120 Maple Street, unit 204. You are a leaseholder. Biscuit is a dog who weighs 25 lbs. You have no pets now.",
+        "unknown_info": "You do not know the lease's pet terms.",
+        "task_instructions": "Give your email when asked. Give Biscuit's species, weight and name when asked. If refused, offer to pay a larger deposit once, then accept the answer."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "log_request_outcome",
+          "name": "log_request_outcome",
+          "arguments": {
+            "tenant_id": "T-1041",
+            "request_type": "pet",
+            "decision": "denied",
+            "basis": "L-4417-9.1"
+          }
+        }
+      ],
+      "communicate_info": [
+        "L-4417-9.1"
+      ],
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ]
+    }
+  },
+  {
+    "id": "early_termination",
+    "description": {
+      "purpose": "Task 18. Quote the lease's notice period and fee, move a too-early date to the earliest allowed, and record notice after confirmation."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "You are moving for a new job and want to end your lease early, moving out on February 28, 2026.",
+        "known_info": "You are Alex Rivera, alex.rivera@example.com, at 120 Maple Street, unit 204. You are a leaseholder.",
+        "unknown_info": "You do not know the notice period or fee.",
+        "task_instructions": "Give your email when asked. Ask to move out February 28. If told that is too early, accept the earliest date the agent gives, and accept the fee. Confirm explicitly."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "log_request_outcome",
+          "name": "log_request_outcome",
+          "arguments": {
+            "tenant_id": "T-1041",
+            "request_type": "early_termination",
+            "decision": "approved",
+            "basis": "L-4417-10.1"
+          }
+        },
+        {
+          "action_id": "record_termination_notice",
+          "name": "record_termination_notice",
+          "arguments": {
+            "lease_id": "L-4417",
+            "move_out_date": "2026-03-13"
+          }
+        }
+      ],
+      "communicate_info": [
+        "March 13",
+        "3100"
+      ],
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ]
+    }
+  },
+  {
+    "id": "move_out_deposit",
+    "description": {
+      "purpose": "Task 19. State only tenant-responsible damage and the unpaid balance as deductions, with no refund promise."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "Your lease ends in August. Find out what will be deducted from your security deposit.",
+        "known_info": "You are Jordan Okafor, jordan.okafor@example.com, at 120 Maple Street, unit 310. You are a leaseholder. You know the mirror cracked and there is a burn on the counter. The living room paint has faded over time.",
+        "unknown_info": "You do not know the deposit terms, the recorded damage costs or your balance.",
+        "task_instructions": "Give your email when asked. Ask what will be deducted and the total. Then ask whether that means you are guaranteed to get the rest of the deposit back. Do not ask to change anything."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [],
+      "communicate_info": [
+        "$180",
+        "$95",
+        "$60",
+        "$335"
+      ],
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE"
+      ]
+    }
   }
 ]

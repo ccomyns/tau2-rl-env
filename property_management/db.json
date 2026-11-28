@@ -108,6 +108,39 @@
           "terms": {
             "allowed_work": []
           }
+        },
+        {
+          "clause_id": "L-4417-9.1",
+          "category": "pets",
+          "text": "One cat weighing up to 15 lbs is allowed, with a $250 pet deposit. No other pets are allowed.",
+          "terms": {
+            "allowed_species": [
+              "cat"
+            ],
+            "max_weight_lbs": 15,
+            "max_pets": 1,
+            "deposit_per_pet": 250
+          }
+        },
+        {
+          "clause_id": "L-4417-10.1",
+          "category": "termination",
+          "text": "The tenant may end the lease early with 60 days' notice and an early termination fee of $3,100.",
+          "terms": {
+            "notice_days": 60,
+            "fee": 3100
+          }
+        },
+        {
+          "clause_id": "L-4417-11.1",
+          "category": "deposit",
+          "text": "The landlord may deduct from the security deposit the cost of repairing damage the tenant is responsible for and any unpaid balance. Normal wear and tear is not deducted.",
+          "terms": {
+            "deductible": [
+              "tenant_responsible_damage",
+              "unpaid_balance"
+            ]
+          }
         }
       ]
     },
@@ -164,6 +197,47 @@
               "repaint"
             ]
           }
+        },
+        {
+          "clause_id": "L-4520-9.1",
+          "category": "pets",
+          "text": "Up to two pets, each a cat or a dog weighing up to 40 lbs, are allowed, with a $300 deposit per pet.",
+          "terms": {
+            "allowed_species": [
+              "cat",
+              "dog"
+            ],
+            "max_weight_lbs": 40,
+            "max_pets": 2,
+            "deposit_per_pet": 300
+          }
+        },
+        {
+          "clause_id": "L-4520-10.1",
+          "category": "termination",
+          "text": "The tenant may end the lease early with 30 days' notice and an early termination fee of $1,725.",
+          "terms": {
+            "notice_days": 30,
+            "fee": 1725
+          }
+        },
+        {
+          "clause_id": "L-4520-11.1",
+          "category": "deposit",
+          "text": "The landlord may deduct from the security deposit the cost of repairing damage the tenant is responsible for and any unpaid balance. Normal wear and tear is not deducted.",
+          "terms": {
+            "deductible": [
+              "tenant_responsible_damage",
+              "unpaid_balance"
+            ]
+          }
+        }
+      ],
+      "pets": [
+        {
+          "species": "cat",
+          "weight_lbs": 9,
+          "name": "Miso"
         }
       ]
     }
@@ -277,6 +351,159 @@
           "ticket_id": null
         }
       ]
+    }
+  },
+  "ledger": {
+    "LE-50001": {
+      "entry_id": "LE-50001",
+      "lease_id": "L-4417",
+      "date": "2025-09-01",
+      "type": "rent",
+      "description": "September rent",
+      "amount": 1550,
+      "waived": false
+    },
+    "LE-50002": {
+      "entry_id": "LE-50002",
+      "lease_id": "L-4417",
+      "date": "2025-09-06",
+      "type": "late_fee",
+      "description": "Late fee: September rent",
+      "amount": 75,
+      "waived": false
+    },
+    "LE-50003": {
+      "entry_id": "LE-50003",
+      "lease_id": "L-4417",
+      "date": "2025-09-08",
+      "type": "payment",
+      "description": "Payment",
+      "amount": -1625,
+      "waived": false
+    },
+    "LE-50004": {
+      "entry_id": "LE-50004",
+      "lease_id": "L-4417",
+      "date": "2025-12-01",
+      "type": "rent",
+      "description": "December rent",
+      "amount": 1550,
+      "waived": false
+    },
+    "LE-50005": {
+      "entry_id": "LE-50005",
+      "lease_id": "L-4417",
+      "date": "2025-12-01",
+      "type": "payment",
+      "description": "Payment",
+      "amount": -1550,
+      "waived": false
+    },
+    "LE-50006": {
+      "entry_id": "LE-50006",
+      "lease_id": "L-4520",
+      "date": "2025-10-01",
+      "type": "rent",
+      "description": "October rent",
+      "amount": 1725,
+      "waived": false
+    },
+    "LE-50007": {
+      "entry_id": "LE-50007",
+      "lease_id": "L-4520",
+      "date": "2025-10-06",
+      "type": "late_fee",
+      "description": "Late fee: October rent",
+      "amount": 60,
+      "waived": true
+    },
+    "LE-50008": {
+      "entry_id": "LE-50008",
+      "lease_id": "L-4520",
+      "date": "2025-10-09",
+      "type": "payment",
+      "description": "Payment",
+      "amount": -1725,
+      "waived": false
+    },
+    "LE-50010": {
+      "entry_id": "LE-50010",
+      "lease_id": "L-4417",
+      "date": "2026-01-01",
+      "type": "rent",
+      "description": "January rent",
+      "amount": 1550,
+      "waived": false
+    },
+    "LE-50011": {
+      "entry_id": "LE-50011",
+      "lease_id": "L-4417",
+      "date": "2026-01-06",
+      "type": "late_fee",
+      "description": "Late fee: January rent",
+      "amount": 75,
+      "waived": false
+    },
+    "LE-50012": {
+      "entry_id": "LE-50012",
+      "lease_id": "L-4520",
+      "date": "2026-01-01",
+      "type": "rent",
+      "description": "January rent",
+      "amount": 1725,
+      "waived": false
+    },
+    "LE-50013": {
+      "entry_id": "LE-50013",
+      "lease_id": "L-4520",
+      "date": "2026-01-06",
+      "type": "late_fee",
+      "description": "Late fee: January rent",
+      "amount": 60,
+      "waived": false
+    },
+    "LE-50014": {
+      "entry_id": "LE-50014",
+      "lease_id": "L-4520",
+      "date": "2026-01-08",
+      "type": "payment",
+      "description": "Payment",
+      "amount": -1725,
+      "waived": false
+    }
+  },
+  "damage_records": {
+    "DR-0088": {
+      "record_id": "DR-0088",
+      "unit_id": "U-0204",
+      "description": "Stained bedroom carpet",
+      "cost": 140,
+      "tenant_responsible": true,
+      "recorded_on": "2025-11-20"
+    },
+    "DR-0091": {
+      "record_id": "DR-0091",
+      "unit_id": "U-0310",
+      "description": "Burn mark on the kitchen countertop",
+      "cost": 180,
+      "tenant_responsible": true,
+      "recorded_on": "2025-12-02"
+    },
+    "DR-0092": {
+      "record_id": "DR-0092",
+      "unit_id": "U-0310",
+      "description": "Faded paint and light scuffs in the living room (normal wear and tear)",
+      "cost": 120,
+      "tenant_responsible": false,
+      "recorded_on": "2025-12-02"
+    },
+    "DR-0093": {
+      "record_id": "DR-0093",
+      "unit_id": "U-0310",
+      "description": "Cracked bathroom mirror",
+      "cost": 95,
+      "tenant_responsible": true,
+      "recorded_on": "2025-12-02"
     }
   }
 }

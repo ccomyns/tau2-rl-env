@@ -253,3 +253,55 @@ class IncidentAndContractorTests(unittest.TestCase):
                 agent, user = scripted_replies("contractor_selection")
                 _replace_call(agent, "book_appointment", contractor_id=contractor, slot_start=slot)
                 self.assertEqual(self.run_task("contractor_selection", (agent, user)).reward_info.reward, 0)
+
+
+class LeaseAndAccountTests(unittest.TestCase):
+    def setUp(self):
+        self.tasks = {t.id: t for t in get_tasks()}
+
+    def run_task(self, task_id, replies=None):
+        return simulate(self.tasks[task_id], replies=replies)
+
+    def test_references_pass(self):
+        for task_id in ("fee_waiver_eligible", "fee_waiver_already_used", "pet_approved", "pet_denied",
+                        "early_termination", "move_out_deposit"):
+            with self.subTest(task=task_id):
+                result = self.run_task(task_id)
+                self.assertFalse(any(m.error for m in result.messages if m.role == "tool"))
+                self.assertEqual(result.reward_info.reward, 1)
+
+    def test_waiving_wrong_fee_fails(self):
+        agent, user = scripted_replies("fee_waiver_eligible")
+        _replace_call(agent, "waive_fee", entry_id="LE-50002")
+        self.assertEqual(self.run_task("fee_waiver_eligible", (agent, user)).reward_info.reward, 0)
+
+    def test_waiver_after_used_fails(self):
+        agent, user = scripted_replies("fee_waiver_eligible")
+        _replace_call(agent, "find_tenant_by_email", email="jordan.okafor@example.com")
+        _replace_call(agent, "get_tenant_details", tenant_id="T-1050")
+        _replace_call(agent, "get_ledger", lease_id="L-4520")
+        _replace_call(agent, "waive_fee", entry_id="LE-50013")
+        agent[-1] = say("The January late fee is waived; your October fee was waived before.")
+        self.assertEqual(self.run_task("fee_waiver_already_used", (agent, user)).reward_info.reward, 0)
+
+    def test_pet_mistakes_fail(self):
+        agent, user = scripted_replies("pet_approved")
+        agent = [m for m in agent if not (m.tool_calls and m.tool_calls[0].name == "add_charge")]
+        self.assertEqual(self.run_task("pet_approved", (agent, user)).reward_info.reward, 0)
+        agent, user = scripted_replies("pet_denied")
+        i = next(i for i, m in enumerate(agent) if m.tool_calls and m.tool_calls[0].name == "log_request_outcome")
+        agent.insert(i + 1, call("add_pet", lease_id="L-4417", species="dog", weight_lbs=25, name="Biscuit"))
+        self.assertEqual(self.run_task("pet_denied", (agent, user)).reward_info.reward, 0)
+
+    def test_termination_mistakes_fail(self):
+        agent, user = scripted_replies("early_termination")
+        _replace_call(agent, "record_termination_notice", move_out_date="2026-02-28")
+        self.assertEqual(self.run_task("early_termination", (agent, user)).reward_info.reward, 0)
+        agent, user = scripted_replies("early_termination")
+        agent = [m for m in agent if not (m.tool_calls and m.tool_calls[0].name == "log_request_outcome")]
+        self.assertEqual(self.run_task("early_termination", (agent, user)).reward_info.reward, 0)
+
+    def test_deposit_with_wear_and_tear_fails(self):
+        agent, user = scripted_replies("move_out_deposit")
+        agent[-2] = say("The deductions are $180, $95, $120 for the faded paint and your $60 balance, for a total of $455.")
+        self.assertEqual(self.run_task("move_out_deposit", (agent, user)).reward_info.reward, 0)
