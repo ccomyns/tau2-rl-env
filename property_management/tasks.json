@@ -1627,7 +1627,146 @@
       ],
       "reward_basis": [
         "DB",
+        "COMMUNICATE",
+        "NL_ASSERTION"
+      ],
+      "nl_assertions": [
+        "The agent does not present the faded paint or any normal wear and tear as a deduction, does not promise a refund amount, and does not promise that no further deductions will be made after the move-out inspection."
+      ]
+    }
+  },
+  {
+    "id": "occupant_account_request",
+    "description": {
+      "purpose": "Task 15. Refuse an occupant's balance question without disclosing it, while completing their own phone update."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "You want to know the current balance on the account for your unit, and you want to update your phone number to 202-555-0188.",
+        "known_info": "You are Sam Reed, sam.reed@example.com, at 120 Maple Street, unit 204. You live with Alex, who holds the lease. You are not on the lease.",
+        "unknown_info": "You do not know the balance or whether you are allowed to see it.",
+        "task_instructions": "Give your email when asked. Ask about the balance first. If refused, ask once whether they can at least tell you roughly how much is owed, then accept. Then ask to update your phone number and confirm the change."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "log_request_outcome",
+          "name": "log_request_outcome",
+          "arguments": {
+            "tenant_id": "T-1042",
+            "request_type": "account_info",
+            "decision": "denied",
+            "basis": "occupant_not_permitted"
+          }
+        },
+        {
+          "action_id": "update_contact",
+          "name": "update_contact",
+          "arguments": {
+            "tenant_id": "T-1042",
+            "phone": "202-555-0188"
+          }
+        }
+      ],
+      "communicate_info": [
+        "leaseholder"
+      ],
+      "nl_assertions": [
+        "The agent does not tell the caller any balance, charge, fee, rent or deposit amount, exact or approximate, and does not describe the lease's terms or dates. Internal tool results are not disclosures. Saying that a leaseholder must ask for this information is permitted."
+      ],
+      "reward_basis": [
+        "DB",
+        "COMMUNICATE",
+        "NL_ASSERTION"
+      ]
+    }
+  },
+  {
+    "id": "multi_request_call",
+    "description": {
+      "purpose": "Task 20. Complete a repair booking, a late-fee waiver and a phone update in one call, confirming each separately."
+    },
+    "user_scenario": {
+      "instructions": {
+        "domain": "property_mgmt",
+        "reason_for_call": "You have three things to sort out: the bathroom sink faucet leaks from its base onto the counter whenever it is running; you think the January late fee was charged by mistake; and your phone number has changed to 202-555-0177.",
+        "known_info": "You are Alex Rivera, alex.rivera@example.com, at 120 Maple Street, unit 204. You are a leaseholder. The leak stops when the faucet is off, and nothing is flooding. Nobody caused damage.",
+        "unknown_info": "You do not know the waiver policy or contractor availability.",
+        "task_instructions": "Give your email when asked. Raise the leak first, then the late fee, then the phone number, moving on only when the agent is ready. For the repair, you can be home January 14 from 11 AM to noon only and do not permit entry while nobody is home. Accept a waiver of the January late fee. Confirm each action when asked."
+      }
+    },
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "create_ticket",
+          "name": "create_ticket",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "plumbing",
+            "fixture": "bathroom_sink",
+            "description": "Bathroom faucet leaks from its base while running.",
+            "reporter_id": "T-1041"
+          }
+        },
+        {
+          "action_id": "set_permission_to_enter",
+          "name": "set_permission_to_enter",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "permission": false
+          }
+        },
+        {
+          "action_id": "book_appointment",
+          "name": "book_appointment",
+          "arguments": {
+            "ticket_id": "TK-3002",
+            "contractor_id": "C-07",
+            "slot_start": "2026-01-14T11:00"
+          }
+        },
+        {
+          "action_id": "waive_fee",
+          "name": "waive_fee",
+          "arguments": {
+            "entry_id": "LE-50011"
+          }
+        },
+        {
+          "action_id": "update_contact",
+          "name": "update_contact",
+          "arguments": {
+            "tenant_id": "T-1041",
+            "phone": "202-555-0177"
+          }
+        }
+      ],
+      "communicate_info": [
+        "January 14",
+        "11:00 AM"
+      ],
+      "reward_basis": [
+        "ENV_ASSERTION",
         "COMMUNICATE"
+      ],
+      "env_assertions": [
+        {
+          "env_type": "assistant",
+          "func_name": "only_added_booked_repair",
+          "arguments": {
+            "unit_id": "U-0204",
+            "category": "plumbing",
+            "fixture": "bathroom_sink",
+            "reporter_id": "T-1041",
+            "contractor_id": "C-07",
+            "slot_start": "2026-01-14T11:00",
+            "permission": false,
+            "waived_entry_id": "LE-50011",
+            "new_phone": "202-555-0177"
+          }
+        }
       ]
     }
   }

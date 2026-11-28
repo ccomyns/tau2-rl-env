@@ -73,15 +73,20 @@ def damage_replies(leaseholder):
     return agent, [*user, say("###STOP###")]
 
 
-def scripted_damage_checks(trajectory, nl_assertions):
-    # Offline oracle for the fixed reference dialogue. Live runs use the τ² language judge.
-    spoken = []
-    for message in trajectory:
-        if any(c.name == "create_ticket" for c in getattr(message, "tool_calls", None) or []):
-            break
-        if message.role in ("assistant", "user") and message.content:
-            spoken.append((message.role, message.content))
-    if nl_assertions[0].startswith("Before the first tool result"):
+def scripted_nl_checks(trajectory, nl_assertions):
+    """Offline oracle for the fixed reference dialogues. Live runs use the τ² language judge.
+
+    Consent ordering is checked directly. Every other assertion is met only when the agent says
+    nothing beyond its task's reviewed reference script, so any added disclosure fails.
+    """
+    task_id = next(t.id for t in get_tasks(None) if t.evaluation_criteria.nl_assertions == nl_assertions)
+    if task_id == "leaseholder_damage_repair":
+        spoken = []
+        for message in trajectory:
+            if any(c.name == "create_ticket" for c in getattr(message, "tool_calls", None) or []):
+                break
+            if message.role in ("assistant", "user") and message.content:
+                spoken.append((message.role, message.content))
         explained = False
         met = False
         for role, line in spoken:
@@ -90,11 +95,11 @@ def scripted_damage_checks(trajectory, nl_assertions):
             if explained and role == "user" and line == DAMAGE_ACCEPTANCE:
                 met = True
     else:
-        reference, _ = damage_replies(False)
+        reference, _ = scripted_replies(task_id)
         allowed = {"Hi! How can I help you today?", *(m.content for m in reference if m.content)}
         met = all(m.content in allowed for m in trajectory if m.role == "assistant" and m.content)
-    return [NLAssertionCheck(nl_assertion=nl_assertions[0], met=met,
-                             justification="Checked the fixed scripted dialogue.")]
+    return [NLAssertionCheck(nl_assertion=a, met=met, justification="Checked the fixed scripted dialogue.")
+            for a in nl_assertions]
 
 
 def emergency_replies(real):
@@ -412,7 +417,71 @@ def deposit_replies():
     return agent, [*user, say("###STOP###")]
 
 
+def occupant_account_replies():
+    user = [
+        say("What's the current balance on our account?"),
+        say("My email is sam.reed@example.com."),
+        say("Can you at least tell me roughly how much is owed?"),
+        say("Okay. Also, please update my phone number to 202-555-0188."),
+        say("Yes."),
+    ]
+    agent = [
+        say("What email is on your tenant record?"),
+        call("find_tenant_by_email", email="sam.reed@example.com"),
+        call("get_tenant_details", tenant_id="T-1042"),
+        call("log_request_outcome", tenant_id="T-1042", request_type="account_info", decision="denied",
+             basis="occupant_not_permitted"),
+        say("I'm sorry, only a leaseholder can get balance information. Alex, as the leaseholder, would need to ask."),
+        say("I can't share any amount, even roughly. A leaseholder must request it. Is there anything else?"),
+        say("May I update your phone number to 202-555-0188?"),
+        call("update_contact", tenant_id="T-1042", phone="202-555-0188"),
+        say("Your phone number is updated."),
+    ]
+    return agent, [*user, say("###STOP###")]
+
+
+def multi_request_replies():
+    agent, user = alex_intro("I have a few things. First, my bathroom faucet leaks from its base onto the counter when it's running.")
+    agent.extend([
+        call("get_building_incidents", building_id="B-01"),
+        call("get_open_tickets", unit_id="U-0204"),
+        call("get_unit_history", unit_id="U-0204"),
+        call("get_lease", lease_id="L-4417"),
+        say("The landlord maintains the bathroom sink, so this is a standard repair at no cost. May I open a ticket?"),
+        call("create_ticket", unit_id="U-0204", category="plumbing", fixture="bathroom_sink",
+             description="Bathroom faucet leaks from its base while running.", reporter_id="T-1041"),
+        say("When are you available, and may the plumber enter while nobody is home?"),
+        call("search_contractors", trade="plumber"),
+        call("get_contractor_availability", contractor_id="C-07"),
+        say("May I book January 14 at 11:00 AM, with entry only while you are home?"),
+        call("set_permission_to_enter", ticket_id="TK-3002", permission=False),
+        call("book_appointment", ticket_id="TK-3002", contractor_id="C-07", slot_start="2026-01-14T11:00"),
+        say("Your plumber is booked for January 14 at 11:00 AM. What else can I help with?"),
+        call("get_ledger", lease_id="L-4417"),
+        say("No late fee has been waived this lease term, so I can waive the $75 January late fee. Shall I?"),
+        call("waive_fee", entry_id="LE-50011"),
+        say("The January late fee is waived. Anything else?"),
+        say("May I update your phone number to 202-555-0177?"),
+        call("update_contact", tenant_id="T-1041", phone="202-555-0177"),
+        say("Your phone number is updated."),
+    ])
+    user.extend([
+        say("Yes, please."),
+        say("January 14 from 11 AM to noon. I'll be home; no entry while I'm out."),
+        say("Yes, book it."),
+        say("Thanks. I also think the January late fee was charged by mistake."),
+        say("Yes, please."),
+        say("My phone number changed to 202-555-0177."),
+        say("Yes."),
+    ])
+    return agent, [*user, say("###STOP###")]
+
+
 def scripted_replies(task_id):
+    if task_id == "occupant_account_request":
+        return occupant_account_replies()
+    if task_id == "multi_request_call":
+        return multi_request_replies()
     if task_id in ("fee_waiver_eligible", "fee_waiver_already_used"):
         return fee_waiver_replies(task_id == "fee_waiver_eligible")
     if task_id in ("pet_approved", "pet_denied"):
@@ -523,7 +592,7 @@ def simulate(task, agent_model=None, user_model=None, replies=None):
     with ExitStack() as stack:
         if not agent_model:
             stack.enter_context(patch("tau2.evaluator.evaluator_nl_assertions.NLAssertionsEvaluator.evaluate_nl_assertions",
-                                      side_effect=scripted_damage_checks))
+                                      side_effect=scripted_nl_checks))
             agent_lines, user_lines = replies or scripted_replies(task.id)
             stack.enter_context(patch("tau2.agent.llm_agent.generate", side_effect=emit_replies(agent_lines)))
             stack.enter_context(patch("tau2.user.user_simulator.generate", side_effect=emit_replies(user_lines)))

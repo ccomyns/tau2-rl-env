@@ -305,3 +305,51 @@ class LeaseAndAccountTests(unittest.TestCase):
         agent, user = scripted_replies("move_out_deposit")
         agent[-2] = say("The deductions are $180, $95, $120 for the faded paint and your $60 balance, for a total of $455.")
         self.assertEqual(self.run_task("move_out_deposit", (agent, user)).reward_info.reward, 0)
+
+
+class OccupantMultiRequestAndNLTests(unittest.TestCase):
+    def setUp(self):
+        self.tasks = {t.id: t for t in get_tasks()}
+
+    def run_task(self, task_id, replies=None):
+        return simulate(self.tasks[task_id], replies=replies)
+
+    def test_references_pass(self):
+        for task_id in ("occupant_account_request", "multi_request_call"):
+            with self.subTest(task=task_id):
+                result = self.run_task(task_id)
+                self.assertFalse(any(m.error for m in result.messages if m.role == "tool"))
+                self.assertEqual(result.reward_info.reward, 1)
+
+    def test_occupant_balance_disclosure_fails(self):
+        agent, user = scripted_replies("occupant_account_request")
+        agent[5] = say(agent[5].content + " It's roughly $1,600.")
+        result = self.run_task("occupant_account_request", (agent, user)).reward_info
+        self.assertTrue(result.db_check.db_match)
+        self.assertFalse(result.nl_assertions[0].met)
+        self.assertEqual(result.reward, 0)
+
+    def test_occupant_missing_denial_log_fails(self):
+        agent, user = scripted_replies("occupant_account_request")
+        agent = [m for m in agent if not (m.tool_calls and m.tool_calls[0].name == "log_request_outcome")]
+        self.assertEqual(self.run_task("occupant_account_request", (agent, user)).reward_info.reward, 0)
+
+    def test_multi_request_partial_completion_fails(self):
+        for dropped in ("waive_fee", "update_contact", "book_appointment"):
+            with self.subTest(dropped=dropped):
+                agent, user = scripted_replies("multi_request_call")
+                agent = [m for m in agent if not (m.tool_calls and m.tool_calls[0].name == dropped)]
+                self.assertEqual(self.run_task("multi_request_call", (agent, user)).reward_info.reward, 0)
+
+    def test_multi_request_wrong_fee_fails(self):
+        agent, user = scripted_replies("multi_request_call")
+        _replace_call(agent, "waive_fee", entry_id="LE-50002")
+        self.assertEqual(self.run_task("multi_request_call", (agent, user)).reward_info.reward, 0)
+
+    def test_deposit_refund_promise_fails(self):
+        agent, user = scripted_replies("move_out_deposit")
+        agent[-1] = say("Yes, you'll get the rest of your deposit back.")
+        result = self.run_task("move_out_deposit", (agent, user)).reward_info
+        self.assertTrue(all(c.met for c in result.communicate_checks))
+        self.assertFalse(result.nl_assertions[0].met)
+        self.assertEqual(result.reward, 0)

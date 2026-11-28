@@ -117,7 +117,7 @@ for(const selection of ['property_mgmt','property_history','damage_authority','p
  const domain=d.querySelector('[name=domain]');
  domain.value=selection;
  domain.dispatchEvent(new w.Event('change'));
- const count=selection==='property_all'?6:2;
+ const count=selection==='property_all'?JSON.parse(fs.readFileSync('property_management/split_tasks.json')).base.length:2;
  assert.equal(d.querySelector('[name=task_count]').value,String(count));
  assert.equal(d.querySelector('[name=trials]').readOnly,true);
  d.querySelector('#launch-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from dashboard.benchmark import Benchmark, reference_status, summarize
+from dashboard.benchmark import ROOT, Benchmark, reference_status, summarize
 from dashboard.jobs import JobManager, RunPod
 from dashboard.worker import atomic_json
 
@@ -92,7 +92,8 @@ class JobTests(unittest.TestCase):
             for invalid in ({'task_count': 1}, {'trials': 2}):
                 with self.assertRaises(ValueError):
                     self.manager.launch({'domain': 'property_mgmt', **invalid})
-            full = self.manager.launch({'domain': 'property_mgmt', 'split': 'base', 'task_count': 6})
+            full = self.manager.launch({'domain': 'property_mgmt', 'split': 'base',
+                                        'task_count': len(PropertyBenchmark().splits['base'])})
             self.assertEqual(full['config']['task_ids'], PropertyBenchmark().splits['base'])
             self.manager.update(full['id'], status='completed')
             history = self.manager.launch({'domain': 'property_mgmt', 'split': 'repair_history'})
@@ -102,6 +103,16 @@ class JobTests(unittest.TestCase):
         self.assertEqual(config['task_ids'], ['roommate_same_issue', 'roommate_different_issue'])
         self.assertEqual(config['trials'], 1)
         self.assertEqual(config['benchmark_sha256'], PropertyBenchmark().digest)
+
+    def test_ui_property_counts_match_splits(self):
+        import re
+        from dashboard.benchmark import PropertyBenchmark
+        source = (ROOT / 'dashboard/static/app.js').read_text()
+        options = re.findall(r"split:'(\w+)', label:'[^']+', count:(\d+)", source)
+        self.assertTrue(options)
+        splits = PropertyBenchmark().splits
+        for split, count in options:
+            self.assertEqual(int(count), len(splits[split]), split)
 
     def test_path_traversal_rejected(self):
         with self.assertRaises(KeyError):

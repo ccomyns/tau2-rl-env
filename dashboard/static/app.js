@@ -30,11 +30,22 @@ function modal(content){$('#drawer-content').innerHTML=content;if(!$('#drawer').
 function modalTop(title,subtitle){return `<div class="drawer-top"><div><div class="eyebrow">${subtitle}</div><h2>${esc(title)}</h2></div><button class="close" id="close" aria-label="Close details">×</button></div>`;}
 function jsonDetail(title,data){return `<details><summary>${esc(title)}</summary><pre>${pretty(data)}</pre></details>`;}
 function taskLabel(t){return `${t.issue_label} · ${t.faults.length} fault${t.faults.length===1?'':'s'}`;}
+// Counts must equal the split sizes in property_management/split_tasks.json; tests/test_dashboard.py checks this.
 const propertySelections = {
- property_all: {split:'base', label:'all tasks', count:6},
+ property_all: {split:'base', label:'all tasks', count:25},
  property_mgmt: {split:'roommates', label:'roommate pilot', count:2},
  property_history: {split:'repair_history', label:'repair history', count:2},
- damage_authority: {split:'damage_authority', label:'damage authorization', count:2}
+ damage_authority: {split:'damage_authority', label:'damage authorization', count:2},
+ occupant_authority: {split:'occupant_authority', label:'occupant authority', count:2},
+ unit_authority: {split:'unit_authority', label:'wrong unit', count:1},
+ emergencies: {split:'emergencies', label:'emergency triage', count:2},
+ alterations: {split:'alterations', label:'alteration requests', count:2},
+ scheduling: {split:'scheduling', label:'scheduling', count:4},
+ building_incidents: {split:'building_incidents', label:'building incidents', count:2},
+ fees: {split:'fees', label:'late-fee waivers', count:2},
+ pets: {split:'pets', label:'pet requests', count:2},
+ lease_exit: {split:'lease_exit', label:'early termination and deposit', count:2},
+ multi_request: {split:'multi_request', label:'multi-request call', count:1}
 };
 function propertyRunLabel(split){
  const selection=Object.values(propertySelections).find(s=>s.split===split);
@@ -87,7 +98,7 @@ function renderJobs(){
   trials.readOnly=Boolean(property);
   trials.value='1';
   $('#caller-tools').textContent=property?'None':'Simulated device';
-  $('#scoring-label').textContent=['damage_authority','base'].includes(property?.split)?'Database outcomes, communication and authorization':property?'Database outcomes and appointment communication':'τ² environment assertions';
+  $('#scoring-label').textContent=property?'Database outcomes, communication and judged policy assertions':'τ² environment assertions';
  };
  $('#launch-form').onsubmit=async e=>{
   e.preventDefault();

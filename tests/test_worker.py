@@ -20,7 +20,7 @@ os.environ['LITELLM_LOCAL_MODEL_COST_MAP'] = 'True'
 class WorkerTests(unittest.TestCase):
     def test_property_tasks_save_scored_traces(self):
         from dashboard.benchmark import PropertyBenchmark
-        from property_management.simulate import emit_replies, say, scripted_damage_checks, scripted_replies
+        from property_management.simulate import emit_replies, say, scripted_nl_checks, scripted_replies
 
         pilot = PropertyBenchmark()
         task_ids = pilot.splits['base']
@@ -41,7 +41,7 @@ class WorkerTests(unittest.TestCase):
                  patch('tau2.agent.llm_agent.generate', side_effect=emit_replies(agents)), \
                  patch('tau2.user.user_simulator.generate', side_effect=emit_replies(users)), \
                  patch('tau2.evaluator.evaluator_nl_assertions.NLAssertionsEvaluator.evaluate_nl_assertions',
-                       side_effect=scripted_damage_checks), \
+                       side_effect=scripted_nl_checks), \
                  patch('tau2.evaluator.evaluator_communicate.generate',
                        return_value=say('{"reasoning":"Appointment communicated","met":true}')):
                 main(directory)
@@ -51,7 +51,9 @@ class WorkerTests(unittest.TestCase):
                 self.assertNotIn('error', result, result.get('error'))
                 self.assertEqual(result['simulation']['reward_info']['reward'], 1)
                 self.assertEqual(result['task_spec']['id'], result['task_id'])
-                self.assertTrue(any(e.get('reference_status') == 'reference_match' for e in result['events']))
+                # A task whose correct outcome is no write (such as a deposit question) has no reference action.
+                if result['task_spec']['evaluation_criteria']['actions']:
+                    self.assertTrue(any(e.get('reference_status') == 'reference_match' for e in result['events']))
 
     def test_reference_rollouts_and_telemetry(self):
         from tau2.data_model.message import AssistantMessage, ToolCall

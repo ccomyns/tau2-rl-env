@@ -1,6 +1,6 @@
 # Tau Lab — local evaluation dashboard
 
-A local dashboard for evaluating `google/gemma-4-E4B-it` on **all six property-management tasks** (or one of the three pairs) or the **40-task telecom test split** in this checkout of τ²-bench. RunPod hosts both Gemma inference and the benchmark evaluator. The pod calls OpenAI for the customer simulator and saves traces/results to private S3 storage. An independent AWS Lambda watchdog terminates the GPU. This first version launches **evaluations**, not RL training jobs.
+A local dashboard for evaluating `google/gemma-4-E4B-it` on **all 25 property-management tasks** (or one of their topic splits) or the **40-task telecom test split** in this checkout of τ²-bench. RunPod hosts both Gemma inference and the benchmark evaluator. The pod calls OpenAI for the customer simulator and saves traces/results to private S3 storage. An independent AWS Lambda watchdog terminates the GPU. This first version launches **evaluations**, not RL training jobs.
 
 ## Start
 
@@ -85,12 +85,25 @@ Live RunPod/vLLM execution requires credentials and has not been validated by th
 
 Simulator compatibility: [GPT-6 Luna API documentation](https://developers.openai.com/api/docs/models/gpt-6-luna). The documented model ID is `gpt-6-luna`, not `gpt-6.1-luna`.
 
-### Property management pilot
+### Property management
 
-On **Jobs**, select **Property management / roommate pilot** and launch the evaluation.
-Gemma handles each roommate task once. The selected customer simulator plays the
-tenant, and the τ² semantic judge scores appointment communication alongside the
-task's database checks. The monitor shows the conversations, tool calls and rewards.
-The pod uploads its final logs and result snapshot to S3 before publishing terminal
+On **Jobs**, select **Property management / all tasks** to run the full 25-task set once, or pick a
+topic split (emergency triage, scheduling, late-fee waivers and so on) for a smaller run. The splits
+are defined in [`property_management/split_tasks.json`](property_management/split_tasks.json), and
+the task plan is in [`property_management/tasks.md`](property_management/tasks.md).
+
+Gemma plays the support agent, and the selected customer simulator plays the tenant. Each task is
+scored by its reward basis: database outcomes or an exact-state environment assertion, the τ²
+semantic judge for required information, and, for the confidentiality, consent and deposit tasks,
+τ²'s language judge for policy assertions. The monitor shows the conversations, tool calls and
+rewards. The pod uploads its final logs and result snapshot to S3 before publishing terminal
 status. The scheduled watchdog then deletes the pod; the monitor shows **GPU terminated**
 after cleanup syncs.
+
+Offline reference runs of every task, with scripted replies and no paid calls:
+
+```bash
+export PYTHONPATH="$PWD/tau2-bench/src${PYTHONPATH:+:$PYTHONPATH}"
+export LITELLM_LOCAL_MODEL_COST_MAP=True
+.venv/bin/python -m property_management.simulate
+```

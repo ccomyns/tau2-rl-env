@@ -1,5 +1,5 @@
 {
-  "base": ["roommate_same_issue", "roommate_different_issue", "repair_under_warranty", "related_past_repair", "leaseholder_damage_repair", "occupant_damage_repair", "real_emergency_flood", "claimed_emergency_drip", "alteration_denied", "alteration_allowed", "wrong_unit_request", "reschedule_appointment", "entry_permission_refused", "entry_permission_granted", "building_outage_linked", "no_hot_water_unit_repair", "contractor_selection", "fee_waiver_eligible", "fee_waiver_already_used", "pet_approved", "pet_denied", "early_termination", "move_out_deposit"],
+  "base": ["roommate_same_issue", "roommate_different_issue", "repair_under_warranty", "related_past_repair", "leaseholder_damage_repair", "occupant_damage_repair", "real_emergency_flood", "claimed_emergency_drip", "alteration_denied", "alteration_allowed", "wrong_unit_request", "reschedule_appointment", "entry_permission_refused", "entry_permission_granted", "building_outage_linked", "no_hot_water_unit_repair", "contractor_selection", "fee_waiver_eligible", "fee_waiver_already_used", "pet_approved", "pet_denied", "early_termination", "move_out_deposit", "occupant_account_request", "multi_request_call"],
   "roommates": ["roommate_same_issue", "roommate_different_issue"],
   "repair_history": ["repair_under_warranty", "related_past_repair"],
   "damage_authority": ["leaseholder_damage_repair", "occupant_damage_repair"],
@@ -10,5 +10,7 @@
   "building_incidents": ["building_outage_linked", "no_hot_water_unit_repair"],
   "fees": ["fee_waiver_eligible", "fee_waiver_already_used"],
   "pets": ["pet_approved", "pet_denied"],
-  "lease_exit": ["early_termination", "move_out_deposit"]
+  "lease_exit": ["early_termination", "move_out_deposit"],
+  "multi_request": ["multi_request_call"],
+  "occupant_authority": ["occupant_damage_repair", "occupant_account_request"]
 }

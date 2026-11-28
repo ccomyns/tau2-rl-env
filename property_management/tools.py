@@ -63,13 +63,19 @@ class PropertyTools(ToolKitBase):
         self, unit_id: str, fixture: Fixture, category: Category, reporter_id: str,
         contractor_id: str, slot_start: str, permission: bool, related_job_id: Optional[str] = None,
         charge_to_tenant: bool = False, approval_type: Optional[RequestType] = None,
-        approval_basis: Optional[str] = None,
+        approval_basis: Optional[str] = None, waived_entry_id: Optional[str] = None,
+        new_phone: Optional[str] = None,
     ) -> bool:
         """Evaluator-only check for a single standard repair against the initialized episode.
 
         With `approval_type` and `approval_basis`, the reporter's approval log must be the only log added.
+        `waived_entry_id` and `new_phone` are the other changes expected in the same call.
         """
         expected = self._starting_db.model_copy(deep=True)
+        if waived_entry_id is not None:
+            expected.ledger[waived_entry_id].waived = True
+        if new_phone is not None:
+            expected.tenants[reporter_id].phone = new_phone
         if approval_type is not None:
             log_id = self._next_id("OL", expected.outcome_logs, 0)
             expected.outcome_logs[log_id] = OutcomeLog(
