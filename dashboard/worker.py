@@ -16,9 +16,34 @@ def atomic_json(path, value):
     temp.replace(path)
 
 
+def without_mixed_turns(messages):
+    """Copy of the history with text dropped from assistant turns that also call tools.
+
+    With vLLM's Gemma 4 tool template, a past turn holding both text and a tool
+    call makes the model return an empty reply on its next turn. Only the request
+    to the agent model changes; the saved transcript keeps the text for scoring.
+    """
+    from tau2.data_model.message import AssistantMessage
+    return [m.model_copy(update={'content': None})
+            if isinstance(m, AssistantMessage) and m.content and m.tool_calls else m
+            for m in messages]
+
+
+def install_agent_history_filter():
+    import tau2.agent.llm_agent as llm_agent
+    generate = llm_agent.generate
+    if getattr(generate, 'filters_mixed_turns', False) is True:
+        return
+    def filtered(*args, messages, **kwargs):
+        return generate(*args, messages=without_mixed_turns(messages), **kwargs)
+    filtered.filters_mixed_turns = True
+    llm_agent.generate = filtered
+
+
 def main(directory):
     # Import before provisioning in the parent preflight as well.
     from tau2.agent.llm_agent import LLMAgent
+    install_agent_history_filter()
     from tau2.user.user_simulator import UserSimulator
     from tau2.data_model.tasks import Task
     from tau2.orchestrator.orchestrator import Orchestrator

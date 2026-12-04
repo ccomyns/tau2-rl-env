@@ -17,6 +17,8 @@ from dashboard.worker import atomic_json, safe_error
 from dashboard.simulators import DEFAULT_USER_MODEL, USER_MODELS, simulator_args
 
 MODEL = 'google/gemma-4-E4B-it'
+# Pinned so repeated runs use the same serving stack; 0.34.0 is the verified Gemma 4 tool-calling version.
+DEFAULT_VLLM_IMAGE = 'vllm/vllm-openai:v0.34.0'
 ACTIVE = {'queued', 'provisioning', 'warming', 'running', 'cancelling', 'cleaning'}
 GPU_TYPES = ['NVIDIA RTX A6000', 'NVIDIA A40', 'NVIDIA RTX 6000 Ada Generation',
              'NVIDIA L40S', 'NVIDIA A100 80GB PCIe']
@@ -125,7 +127,7 @@ class JobManager:
         return {'runpod_key': bool(env.get('RUNPOD_API_KEY')), 'openai_key': bool(env.get('OPENAI_API_KEY')),
                 'hf_token': bool(env.get('HF_TOKEN')), 'python_available': available,
                 'model': MODEL, 'user_model': DEFAULT_USER_MODEL, 'user_models': USER_MODELS, 'gpus': GPU_TYPES,
-                'image': env.get('VLLM_IMAGE', 'vllm/vllm-openai:latest'),
+                'image': env.get('VLLM_IMAGE', DEFAULT_VLLM_IMAGE),
                 'ready': bool(available and env.get('RUNPOD_API_KEY') and env.get('OPENAI_API_KEY'))}
 
     def get(self, job_id):

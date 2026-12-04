@@ -94,6 +94,50 @@ class WorkerTests(unittest.TestCase):
                         self.assertIsNotNone(e['tokens_per_second'])
                 self.assertFalse((path/'active.json').exists())
 
+    def test_agent_request_drops_text_from_tool_call_turns_but_transcript_keeps_it(self):
+        from dashboard.benchmark import PropertyBenchmark
+        from tau2.data_model.message import AssistantMessage, ToolCall
+
+        pilot = PropertyBenchmark()
+        task_id = 'wrong_unit_request'
+        mixed_text = 'Let me look up your record.'
+        agent_turns = 0
+        sent_histories = []
+
+        def agent(**kwargs):
+            nonlocal agent_turns
+            sent_histories.append(kwargs['messages'])
+            agent_turns += 1
+            if agent_turns == 1:
+                return AssistantMessage(role='assistant', content=mixed_text, tool_calls=[ToolCall(
+                    id='call-1', name='find_tenant_by_email', arguments={'email': 'alex.rivera@example.com'})])
+            return AssistantMessage(role='assistant', content='Thanks, that is all I can do today.')
+
+        def user(**kwargs):
+            return AssistantMessage(role='assistant', content='###STOP###' if agent_turns >= 2 else 'Hi, my email is alex.rivera@example.com.')
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            atomic_json(path/'config.json', {
+                'domain': 'property_mgmt', 'benchmark_sha256': pilot.digest, 'task_ids': [task_id], 'trials': 1,
+                'model': 'google/gemma-4-E4B-it', 'user_model': 'gpt-6-luna', 'temperature': 0, 'max_tokens': 4096,
+                'thinking': False, 'max_steps': 200, 'seed': 300, 'task_timeout_seconds': 30})
+            with patch.dict(os.environ, {'EVAL_API_BASE': 'http://unused/v1', 'EVAL_API_KEY': 'fake'}), \
+                 patch('tau2.agent.llm_agent.generate', side_effect=agent), \
+                 patch('tau2.user.user_simulator.generate', side_effect=user), \
+                 patch('tau2.evaluator.evaluator_communicate.generate',
+                       side_effect=lambda **kw: AssistantMessage(role='assistant', content='{"reasoning": "-", "met": false}')):
+                main(directory)
+            result = json.loads((path/'result-00-000.json').read_text())
+
+        self.assertNotIn('error', result, result.get('error'))
+        later = sent_histories[1]
+        mixed = [m for m in later if isinstance(m, AssistantMessage) and m.tool_calls]
+        self.assertEqual(len(mixed), 1)
+        self.assertIsNone(mixed[0].content)
+        transcript = [m for m in result['simulation']['messages'] if m['role'] == 'assistant' and m.get('tool_calls')]
+        self.assertEqual(transcript[0]['content'], mixed_text)
+
 
 if __name__=='__main__':
     unittest.main()

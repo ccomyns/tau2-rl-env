@@ -219,8 +219,8 @@ one, and the caller as reporter.
 | hvac | hvac |
 | appliance | appliance_repair |
 | pest | pest_control |
-| locks_doors | locksmith |
-| general (painting, drywall, carpentry) | handyman |
+| locks_doors (entry and interior doors, including their locks, latches and handles) | locksmith |
+| general (painting, drywall, carpentry other than doors) | handyman |
 
 ### 7. Schedule the appointment
 
